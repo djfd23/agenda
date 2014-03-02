@@ -24,11 +24,8 @@
 			/*			body{
 							background: url(<?php //echo base_url().'media/img/grey.png'; ?>);
 						}*/
-			table>thead>tr>th{
-				text-align: center;
-			}
 		</style>
-		<script src="<?php echo base_url(); ?>media/jquery-1.9.1.min.js"></script>
+		<script src="<?php echo base_url(); ?>media/jquery-1.11.min.js"></script>
 		<script src="<?php echo base_url(); ?>media/bootstrap/js/bootstrap.min.js"></script>
 		<script type="text/javascript">var base_url = '<?php echo base_url(); ?>';</script>
 	</head>

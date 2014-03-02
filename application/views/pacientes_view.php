@@ -32,13 +32,12 @@
         <tbody>
           <?php foreach ($lista as $row) { ?>
             <tr href="<?php echo base_url() . 'pacientes/ver/' . $row->id; ?>">
-              <td align="center"><?php echo $row->historia; ?></td>
+              <td><?php echo $row->historia; ?></td>
               <td><?php echo $row->nombre . ' ' . $row->apellido; ?></td>
-              <td align="center"><?php echo $row->fecha_nacimiento; ?></td>
-              <td><?php echo $row->telefono1;
-          if (strlen($row->telefono2) > 4) echo ', ' . $row->telefono2; ?></td>
+              <td><?php echo $row->f_nacimiento; ?></td>
+              <td><?php echo $row->telefono;?></td>
               <td><?php echo $row->referido_nombre; ?></td>
-              <td align="center"><?php echo $row->status_nombre; ?></td>
+              <td><?php echo $row->status_nombre; ?></td>
             </tr>
 <?php } ?>
         </tbody>
@@ -49,11 +48,13 @@
 </div>
 <?php echo $modal_identificacion; ?>
 
-<script src="<?php echo base_url(); ?>media/js/fn_pacientes.js"></script>
 <script src="<?php echo base_url(); ?>media/jquery.maskedinput.min.js"></script>
 <script src="<?php echo base_url(); ?>media/jquery.numeric.js"></script>
 <script src="<?php echo base_url(); ?>media/moment-2.4.0.js"></script>
 <script src="<?php echo base_url(); ?>media/bootstrap-datetimepicker.js"></script>
 <script src="<?php echo base_url(); ?>media/bootstrap-datetimepicker.es.js"></script>
 <script src="<?php echo base_url(); ?>media/js/validaciones.js"></script>
+<script src="<?php echo base_url(); ?>media/js/fn_pacientes.js"></script>
 <script src="<?php echo base_url(); ?>media/js/fn_pacientes_nuevos.js"></script>
+
+<script src="<?= base_url(); ?>media/js/fn_telefonos.js"></script>

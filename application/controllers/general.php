@@ -41,6 +41,7 @@ class General extends CI_Controller{
 		$data["titulo"] = $this->general_model->get_titulo($tabla);
 		$data["titulo_singular"] = $this->general_model->get_titulo_singular($tabla);
 		$data["paginacion"] = $this->pagination->create_links();
+		$data["modal_general"] = $this->load->view('modal_general',$data,TRUE);
 		$this->load->view('templates/cabecera');
 		$this->load->view('templates/menu',$data);
 		$this->load->view('general_view',$data);

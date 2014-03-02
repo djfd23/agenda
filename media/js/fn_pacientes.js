@@ -8,7 +8,7 @@ function enlaces_paginacion()
 		actualizar($(this).attr('href'));
 	});
 	
-	$("tbody tr").click(function() {
+	$("tbody>tr").click(function() {
 		window.location.href = $(this).attr("href");
 	});
 
@@ -42,18 +42,18 @@ function actualizar(i)
 				if(datos.datos[i].historia === null)
 					cadena+= '<td align="center"></td>';
 				else
-					cadena+='<td align="center">'+ datos.datos[i].historia +'</td>';
+					cadena+='<td>'+ datos.datos[i].historia +'</td>';
 				cadena+='<td>'+ datos.datos[i].nombre +' '+datos.datos[i].apellido+'</td>';
-				cadena+='<td align="center">'+ datos.datos[i].fecha_nacimiento +'</td>';
+				cadena+='<td>'+ datos.datos[i].f_nacimiento +'</td>';
 				if(datos.datos[i].telefono2 === '')
 					cadena+= '<td>'+datos.datos[i].telefono1+'</td>';
 				else
-					cadena+='<td>'+ datos.datos[i].telefono1 + ', '+datos.datos[i].telefono2 +'</td>';
+					cadena+='<td>'+ datos.datos[i].telefono  +'</td>';
 				if(datos.datos[i].referido_nombre === null)
 					cadena+= '<td></td>';
 				else
 					cadena+='<td>'+ datos.datos[i].referido_nombre +'</td>';
-				cadena+='<td align="center">'+ datos.datos[i].status_nombre +'</td>';
+				cadena+='<td>'+ datos.datos[i].status_nombre +'</td>';
 				cadena+='</tr>';
 				$('#tabla_pacientes tbody').append(cadena);
 				if(!$('#tabla_pacientes tbody').is(':visible'))
