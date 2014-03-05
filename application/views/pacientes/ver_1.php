@@ -81,6 +81,7 @@ echo $modal_especialidades;
 <script src="<?php echo base_url(); ?>media/bootstrap-datetimepicker.es.js"></script>
 <script src="<?php echo base_url(); ?>media/js/validaciones.js"></script>
 <script src="<?php echo base_url(); ?>media/js/fn_citas_nuevas.js"></script>
-<script src="<?php echo base_url(); ?>media/js/fn_pacientes_editar.js"></script>
 <script src="<?php echo base_url(); ?>media/js/fn_pacientes_diagnosticos.js"></script>
 <script src="<?php echo base_url(); ?>media/js/fn_pacientes_especialidades.js"></script>
+<script src="<?php echo base_url(); ?>media/js/fn_pacientes_nuevos.js"></script>
+<script src="<?= base_url(); ?>media/js/fn_telefonos.js"></script>

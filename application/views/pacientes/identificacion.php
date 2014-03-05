@@ -1,118 +1,80 @@
-	<div class="row">
-		<form class="form-horizontal" role="form">
-		<div class="col-xs-4">
-			<?php if (is_numeric($paciente->historia)) { ?>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Historia</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->historia;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Fecha Ingreso</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->fecha_ingreso;?></p>
-				</div>
-			</div>
-			<?php } ?>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Estatus</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->status;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Nombre</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->nombre;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Apellido</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->apellido;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Sexo</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->sexo_nombre;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Edad</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->edad;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">F. Nacimiento</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo date('d-m-Y',  strtotime($paciente->fecha_nacimiento));?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Referido</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->referido_nombre;?></p>
-				</div>
-			</div>
-		</div>
+<div class="row">
+  <form class="form-horizontal" role="form">
+    <div class="container">
 
-		<div class="col-xs-8">
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Teléfono P.</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->telefono1;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Teléfono O.</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->telefono2;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">L. Nacimiento</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->lugar_nacimiento;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Dirección</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->direccion;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Estado</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->estado;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Municipio</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->municipio;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Parroquia</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->parroquia;?></p>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-4 control-label">Observaciones</label>
-				<div class="col-sm-8">
-					<p class="form-control-static"><?php echo $paciente->observaciones;?></p>
-				</div>
-			</div>
-		</div>
-		</form>
+      <div class="form-group col-md-3">
+        <label class="control-label">Nombre</label>
+        <p><?php echo $paciente->nombre; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Apellido</label>
+        <p><?php echo $paciente->apellido; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Sexo</label>
+        <p><?php echo $paciente->sexo_nombre; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Fecha de Nacimiento</label>
+        <p><?php echo date('d-m-Y', strtotime($paciente->f_nacimiento)); ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Edad</label>
+        <p><?php echo $paciente->edad; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Lugar de Nacimiento</label>
+        <p><?php echo $paciente->l_nacimiento; ?></p>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label">Teléfonos</label>
+        <p><?php echo str_replace(",", ", ", $paciente->telefonos); ?></p>
+      </div>
+      <div class="form-group col-md-12">
+        <label class="control-label">Dirección de Residencia</label>
+        <p><?php echo $paciente->direccion; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Estado</label>
+        <p><?php echo $paciente->estado_nombre; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Municipio</label>
+        <p><?php echo $paciente->municipio_nombre; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Parroquia</label>
+        <p><?php echo $paciente->parroquia_nombre; ?></p>
+      </div>
+      <div class="form-group col-md-12">
+        <label class="control-label">Observaciones</label>
+        <p><?php echo $paciente->observaciones; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Referido</label>
+        <p><?php echo $paciente->referido_nombre; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Status</label>
+        <p><?php echo $paciente->status_nombre; ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Fecha de Status</label>
+        <p><?php echo date('d-m-Y', strtotime($paciente->f_status)); ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Registrado</label>
+        <p><?php echo date('d-m-Y H:i:s', strtotime($paciente->fh_registro)); ?></p>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="control-label">Ultima Modificación</label>
+        <p><?php echo $paciente->fh_modificacion != '' ? date('d-m-Y H:i:s', strtotime($paciente->fh_modificacion)) : 'No modificado'; ?></p>
+      </div>
+    </div>
+  </form>
 
-	<div class="col-xs-12" style="margin-top: 10px;">
-		<button class="btn btn-default" data-toggle="modal" data-target="#editar_identificacion">
-			<span class="glyphicon glyphicon-edit"></span> Editar Paciente</button>
-	</div>
+  <div class="col-md-12" style="margin-top: 10px;">
+    <button class="btn btn-default" data-toggle="modal" data-target="#editar_identificacion">
+      <span class="glyphicon glyphicon-edit"></span> Editar Paciente</button>
+  </div>
 </div>

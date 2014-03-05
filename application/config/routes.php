@@ -39,7 +39,6 @@
 */
 
 //$route['default_controller'] = "welcome";
-$route['default_controller'] = "pacientes";
 
 $route['general/get'] = "general/get";
 $route['general/get1'] = "general/get1";
@@ -66,9 +65,11 @@ $route['parroquias'] = "parroquias/index";
 
 $route['usuarios/get'] = "usuarios/get";
 $route['usuarios/restaurar_clave'] = "usuarios/restaurar_clave";
-$route['usuarios/agregar'] = "usuarios/agregar";
-$route['usuarios/editar'] = "usuarios/editar";
+$route['usuarios/guardar'] = "usuarios/guardar";
 $route['usuarios/eliminar'] = "usuarios/eliminar";
+$route['usuarios/login'] = "usuarios/login";
+$route['logout'] = "usuarios/cerrar_session";
+$route['login'] = "usuarios/login";
 $route['usuarios/filtrar/(:any)'] = "usuarios/filtrar/$1";
 $route['usuarios'] = "usuarios/index";
 
@@ -91,6 +92,7 @@ $route['citas/filtrar/(:any)'] = "citas/filtrar/$1";
 $route['citas'] = "citas/index";
 
 
+$route['default_controller'] = "pacientes/inicio";
 $route['404_override'] = '';
 
 

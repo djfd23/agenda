@@ -15,17 +15,19 @@ class Citas extends CI_Controller{
 		$this->load->model('usuarios_model');
 		$this->load->model('general_model');
 		$this->load->library('form_validation');
-//		if($this->session->userdata('logged') != TRUE){
-//			if(!$this->input->is_ajax_request())
-//				redirect(base_url().'login');
-//			else
-//				return -3;
-//			exit;
-//		}
+		if($this->session->userdata('logged') != TRUE){
+			if (!$this->input->is_ajax_request()) {
+        redirect(base_url() . 'login');
+      } else {
+        return -3;
+      }
+      exit;
+		}
 	}
 
 	public function index()
 	{
+    $data['usuario'] = (object) $this->session->all_userdata();
 		$data["menu"] = 'mis_citas';
 		$data["motivos"] = $this->general_model->get1('motivos_citas');
 		$data["status"] = $this->general_model->get1('status_citas');
@@ -39,6 +41,7 @@ class Citas extends CI_Controller{
 	
 	public function login()
 	{
+    $data['usuario'] = (object) $this->session->all_userdata();
 		$data["menu"] = '';
 		$this->load->view('templates/cabecera');
 		$this->load->view('templates/menu',$data);
@@ -48,7 +51,7 @@ class Citas extends CI_Controller{
 	
 	public function especialistas()
 	{
-
+    $data['usuario'] = (object) $this->session->all_userdata();
 		$data["menu"] = 'especialistas';
 		$data["especialistas"] = $this->usuarios_model->get_especialistas();
 		$data["motivos"] = $this->general_model->get1('motivos_citas');
@@ -62,7 +65,7 @@ class Citas extends CI_Controller{
 	
 	public function mis_citas()
 	{
-
+    $data['usuario'] = (object) $this->session->all_userdata();
 		$data["menu"] = 'especialistas';
 		$data["especialistas"] = $this->usuarios_model->get_especialistas();
 		$data["motivos"] = $this->general_model->get1('motivos_citas');
@@ -76,6 +79,7 @@ class Citas extends CI_Controller{
 	
 	public function nuevo()
 	{
+    $data['usuario'] = (object) $this->session->all_userdata();
 		$data["sexos"] = $this->general_model->get('sexos');
 		$data["referentes"] = $this->general_model->get('referentes');
 		$data["estados"] = $this->general_model->get('estados');
@@ -85,25 +89,9 @@ class Citas extends CI_Controller{
 		$this->load->view('templates/pie');
 	}
 
-	public function ver($id=FALSE)
-	{
-		if ($id === FALSE or !is_numeric($id))
-		{
-			show_404();
-			return;
-		}
-		$data["motivos"] = $this->general_model->get('motivos_citas');
-		$data["especialistas"] = $this->usuarios_model->get_especialistas();
-		$data['paciente'] = $this->pacientes_model->get_info($id);
-		$this->load->view('templates/cabecera');
-		$this->load->view('templates/menu');
-		$this->load->view('pacientes/ver',$data);
-		$this->load->view('templates/pie');
-	}
-	
 	public function get()
 	{
-		$this->form_validation->set_rules('id', 'id', 'trim|integer');
+ 		$this->form_validation->set_rules('id', 'id', 'trim|integer');
 		if($this->form_validation->run())
 		{
 			$id = is_numeric($this->input->post('id'))== TRUE ? $this->input->post('id'): FALSE;
@@ -143,34 +131,6 @@ class Citas extends CI_Controller{
 			return false;
 	}
 
-	public function filtrar($i = 0)
-	{
-		$this->form_validation->set_rules('buscar', 'buscar', 'trim|max_length[100]');
-		$this->form_validation->set_rules('limit', 'limit', 'trim|integer');
-//		$this->form_validation->set_rules('offset', 'offset', 'trim|integer');
-		if($this->form_validation->run())
-		{
-			$limit = $this->input->post('limit');
-//			$offset = is_numeric($this->input->post($offset)) ? $this->input->post($offset) : 0;
-			$buscar = $this->input->post('buscar')!== FALSE && $this->input->post('buscar')!=='' ? $this->input->post('buscar'): FALSE;
-			$total = $this->pacientes_model->total_filtradas($buscar);
-//			echo json_encode($this->pacientes_model->filtrar($estado,$buscar,$limit,$offset));
-
-			$this->load->library('pagination');
-			$config['base_url'] = base_url().'pacientes/filtrar/';
-			$config['total_rows'] = $total;
-			$config['per_page'] = $limit;
-			$this->pagination->initialize($config);
-
-			$json = array("total" => $total,
-//					"datos"=>$this->pacientes_model->filtrar($estado,$buscar,$offset,$limit),
-					"datos"=>$this->pacientes_model->filtrar($buscar,$i,$limit),
-					"paginacion"=>  $this->pagination->create_links());
-			echo json_encode($json);
-		}
-		else
-			return false;
-	}
 
 	public function eliminar()
 	{
@@ -233,4 +193,3 @@ class Citas extends CI_Controller{
 	
 	
 }
-?>

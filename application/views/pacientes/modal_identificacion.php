@@ -34,7 +34,12 @@
             </div>
             <div class="form-group col-md-3">
               <label for="f_nacimiento">Fecha de Nacimiento</label>
-              <input type="text" class="form-control" name="f_nacimiento" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" value="<?php echo $paciente->f_nacimiento; ?>" required>
+              <input type="text" class="form-control" name="f_nacimiento" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" 
+              <?php
+              if (strtotime($paciente->f_nacimiento))
+                echo 'value="' . date('d-m-Y', strtotime($paciente->f_nacimiento)) . '"';
+              ?>
+                     required>
             </div>
             <div class="form-group col-md-6">
               <label for="l_nacimiento">Lugar de Nacimiento</label>
@@ -60,7 +65,7 @@
           <div class="row">
             <div class="form-group col-md-12">
               <label for="direccion">Dirección de Residencia</label>
-              <input type="text" class="form-control" name="direccion" placeholder="Dirección de Residencia" value="" required>
+              <input type="text" class="form-control" name="direccion" placeholder="Dirección de Residencia" value="<?php echo $paciente->direccion; ?>" required>
             </div>
             <div class="form-group col-md-3">
               <label for="estado">Estado</label>
@@ -124,24 +129,6 @@
                 }
                 ?>
               </select>
-            </div>
-            <div class="form-group col-md-3">
-              <label for="status">Estatus</label>
-              <select class="form-control" name="status" required>
-                <?php
-                foreach ($status_pacientes as $row) {
-                  if ($row->id == $paciente->status) {
-                    echo '<option value="' . $row->id . '" selected>' . $row->nombre . '</option>';
-                  } else {
-                    echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
-                  }
-                }
-                ?>
-              </select>
-            </div>
-            <div class="form-group col-md-3">
-              <label for="f_status">Fecha de status</label>
-              <input type="text" class="form-control" name="f_status" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" value="<?php echo $paciente->f_status; ?>" required>
             </div>
           </div>
         </div>

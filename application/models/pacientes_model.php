@@ -27,8 +27,11 @@ class Pacientes_model extends CI_Model {
       }
     }
 
-    $sql = "insert into pacientes (" . $claves . ",u_registro,fh_registro,u_modificacion,fh_modificacion) values (" . $valores . ",2,localtimestamp,2,localtimestamp)";
-    $sql2 = "update pacientes set " . $update . " where id =" . $p['id'];
+    $sql = "insert into pacientes ($claves ,status,f_status,u_registro,fh_registro) values (" . $valores . ",1," . $this->db->escape(date('d-m-Y')) . ',' . $this->session->userdata('id') . ",localtimestamp)";
+    $sql2 = "update pacientes set ".$update .
+      ",u_modificacion = " . $this->session->userdata('id') .
+      ",fh_modificacion = localtimestamp" .
+      " where id =" . $p['id'];
 
     if (!is_numeric($p['id'])) {
       $this->db->query($sql);
@@ -39,7 +42,7 @@ class Pacientes_model extends CI_Model {
       } else {
         return -1;
       }
-    } else{
+    } else {
       if ($this->db->query($sql2)) {
         return $this->db->affected_rows();
       } else {
@@ -56,7 +59,7 @@ class Pacientes_model extends CI_Model {
   }
 
   public function get($id = FALSE) {
-    $this->db->query("SET datestyle TO postgres, dmy;");
+//    $this->db->query("SET datestyle TO postgres, dmy;");
     //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
     $sql = 'select * from pacientes';
     if ($id == FALSE) {
@@ -71,7 +74,7 @@ class Pacientes_model extends CI_Model {
   }
 
   public function get_info($id = FALSE) {
-    $this->db->query("SET datestyle TO postgres, dmy;");
+//    $this->db->query("SET datestyle TO postgres, dmy;");
     //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
     $sql = 'select * from pacientes_lista';
     if ($id == FALSE) {
@@ -211,5 +214,3 @@ class Pacientes_model extends CI_Model {
   }
 
 }
-
-

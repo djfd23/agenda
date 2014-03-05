@@ -1,19 +1,3 @@
-function alerta(clase, mensaje)
-{
-	var msj = '<div class="alert '+clase+' alert-dismissable">'+
-		'<button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>'+
-		mensaje+'</div>';
-	return msj;
-}
-
-function alerta2(clase, mensaje,id)
-{
-	var msj = '<div class="alert '+clase+' alert-dismissable" name="'+id+'">'+
-		'<button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>'+
-		mensaje+'</div>';
-	return msj;
-}
-
 function citas_limpiar_form()
 {
 	var item = ['[name=especialista]','[name=fecha]','[name=motivo]','[name=observaciones]'];

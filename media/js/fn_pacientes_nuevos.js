@@ -1,3 +1,5 @@
+  var f = '#form_identificacion ';
+
 function filtrarTeclas()
 {
   var item =
@@ -20,15 +22,14 @@ function verificar_paciente()
 {
   var item = ['status', 'nombre', 'apellido', 'sexo', 'f_nacimiento', 'l_nacimiento',
     'telefono', 'direccion', 'estado', 'municipio', 'parroquia'];
-  verificar('#form_identificacion ',item);
-    if (!verificar(f, ['nombre']))
-    return false;
+  return verificar(f,item);
+//    if (!verificar(f, ['nombre']))
+//    return false;
 }
 
 function guardar() {
 //  if (!verificar_paciente())
 //    return false;
-  var f = '#form_identificacion ';
   $(f+':submit').button('loading');
   var post = $(f).serialize();
   var enlace = base_url + "pacientes/guardar";
@@ -38,7 +39,6 @@ function guardar() {
     processData: 'false',
     type: "POST",
     success: function(datos) {
-			alert(datos);
       $(f+':submit').button('reset');
       if (!$.isNumeric(datos) || datos < 1)
       {
@@ -48,15 +48,13 @@ function guardar() {
       else
       {
         $(f+'.modal-body').append(alerta('alert-info', '<strong>Paciente guardado con exito.</strong>'));
-        alert($(f+'[name=id]').val());
         if ($(f+'[name=id]').val() == '')
           parent.location = base_url + 'pacientes/ver/' + datos;
-
       }
     },
     error: function() {
-      $('#form_identificacion .modal-body').append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
-      $('#form_identicacion :submit').button('reset');
+      $(f+'.modal-body').append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+      $(f+':submit').button('reset');
     }
   });
 }
@@ -86,7 +84,7 @@ function actualizar_municipios()
     },
     error: function()
     {
-      $('#form_identificacion .modal-body').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+      $(f+'.modal-body').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
     }
   });
   return true;
@@ -117,7 +115,7 @@ function actualizar_parroquias()
     },
     error: function()
     {
-      $('#form_identificacion .modal-body').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+      $(f+'.modal-body').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
     }
   });
   return true;
@@ -143,7 +141,7 @@ $(document).ready(function() {
     this.focus();
   });
 
-  $('#form_identificacion').submit(function(e) {
+  $(f).submit(function(e) {
     e.preventDefault();
     guardar();
   });

@@ -13,17 +13,19 @@ class Parroquias extends CI_Controller{
 		$this->load->model('parroquias_model');
 		$this->load->model('general_model');
 		$this->load->library('form_validation');
-//		if($this->session->userdata('logged') != TRUE){
-//			if(!$this->input->is_ajax_request())
-//				redirect(base_url().'login');
-//			else
-//				return -3;
-//			exit;
-//		}
+		if($this->session->userdata('logged') != TRUE){
+			if (!$this->input->is_ajax_request()) {
+        redirect(base_url() . 'login');
+      } else {
+        return -3;
+      }
+      exit;
+		}
 	}
 
 	public function index()
 	{
+    $data['usuario'] = (object) $this->session->all_userdata();
 		$data["estados"] = $this->general_model->get('estados');
 		$data["limites"] = $this->general_model->get('app_limites');
 		$data["lista"] = $this->parroquias_model->filtrar(0,0,FALSE,0,10);

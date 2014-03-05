@@ -12,17 +12,19 @@ class General extends CI_Controller{
 		$this->load->helper('url');
 		$this->load->model('general_model');
 		$this->load->library('form_validation');
-//		if($this->session->userdata('logged') != TRUE){
-//			if(!$this->input->is_ajax_request())
-//				redirect(base_url().'login');
-//			else
-//				return -3;
-//			exit;
-//		}
+		if($this->session->userdata('logged') != TRUE){
+			if (!$this->input->is_ajax_request()) {
+        redirect(base_url() . 'login');
+      } else {
+        return -3;
+      }
+      exit;
+		}
 	}
 
 	public function index($tabla='invalida')
 	{
+    $data['usuario'] = (object) $this->session->all_userdata();
 		$data['menu'] = 'administrar';
 		if (!$this->general_model->validar($tabla))
 		{
