@@ -47,14 +47,17 @@
             </div>
           </div>
           <div class="row" id="telefonos">
-            <div class="form-group col-md-12"><label for="telefonos">Teléfonos</label> <button type="button" class="btn btn-success btn-xs" name="_telefono">
-                <span class="glyphicon glyphicon-plus"></span> Agregar Teléfono</button></div>
+            <div class="form-group col-md-12"><label for="telefonos">Teléfonos</label>
+              <button type="button" class="btn btn-success btn-xs" name="_telefono">
+                <span class="glyphicon glyphicon-plus"></span> Agregar Teléfono</button>
+            </div>
             <?php
-            if (count($paciente->telefonos) <= 1) {
+            $telefonos = explode(',', $paciente->telefonos);
+            if (count($telefonos) <= 1) {
               echo '<div class="form-group col-md-3 telefonos">' .
-              '<input type="text" class="form-control phone" name="telefonos[]" placeholder="0###-#######" value="' . $paciente->telefonos[0] . '" required></div>';
+              '<input type="text" class="form-control phone" name="telefonos[]" placeholder="0###-#######" value="' . $telefonos[0] . '" required></div>';
             } else {
-              foreach ($paciente->telefonos as $value) {
+              foreach ($telefonos as $value) {
                 echo '<div class="form-group col-md-3 telefonos">' .
                 '<input type="text" class="form-control phone" name="telefonos[]" placeholder="0###-#######" value="' . $value . '" required>' .
                 '<button type="button" class="btn btn-danger btn-xs"><span class="glyphicon glyphicon-minus"></span> Eliminar</button></div>';

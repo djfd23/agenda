@@ -35,14 +35,14 @@
               <td><?php echo $row->historia; ?></td>
               <td><?php echo $row->nombre . ' ' . $row->apellido; ?></td>
               <td><?php echo $row->f_nacimiento; ?></td>
-              <td><?php echo $row->telefono;?></td>
+              <td><?php echo $row->telefono; ?></td>
               <td><?php echo $row->referido_nombre; ?></td>
               <td><?php echo $row->status_nombre; ?></td>
             </tr>
-<?php } ?>
+          <?php } ?>
         </tbody>
       </table>
-<?php echo $enlaces; ?>
+      <?php echo $enlaces; ?>
     </div>
   </div>
 </div>
@@ -53,8 +53,8 @@
 <script src="<?php echo base_url(); ?>media/moment-2.4.0.js"></script>
 <script src="<?php echo base_url(); ?>media/bootstrap-datetimepicker.js"></script>
 <script src="<?php echo base_url(); ?>media/bootstrap-datetimepicker.es.js"></script>
-<script src="<?php echo base_url(); ?>media/js/validaciones.js"></script>
-<script src="<?php echo base_url(); ?>media/js/fn_pacientes.js"></script>
-<script src="<?php echo base_url(); ?>media/js/fn_pacientes_nuevos.js"></script>
 
-<script src="<?= base_url(); ?>media/js/fn_telefonos.js"></script>
+<script src="<?php echo base_url(); ?>media/js/validaciones.js"></script>
+<script src="<?php echo base_url(); ?>media/js/fn_pacientes_buscar.js"></script>
+<script src="<?php echo base_url(); ?>media/js/fn_pacientes.js"></script>
+<script src="<?php echo base_url(); ?>media/js/fn_telefonos.js"></script>

@@ -5,7 +5,7 @@ var btn = '<button type="button" class="btn btn-danger btn-xs"><span class="glyp
 tlf += btn + '</div>';
 
 function btn_eliminar() {
-  $('.btn-danger').click(function() {
+  $('#telefonos .btn-danger').click(function() {
     $(this).parent('div').remove();
     if ($('.phone').length === 1)
       $('.telefonos').children('button').remove();

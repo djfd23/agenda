@@ -1,89 +1,172 @@
-	var offset = 0;
+  var f = '#form_identificacion ';
 
-
-function enlaces_paginacion()
+function filtrarTeclas()
 {
-	$('.pagination a').click(function(e){
-		e.preventDefault();
-		actualizar($(this).attr('href'));
-	});
-	
-	$("tbody>tr").click(function() {
-		window.location.href = $(this).attr("href");
-	});
-
+  var item =
+          ['[name=l_nacimiento]', '[name=direccion]', '[name=observaciones]'];
+  var item2 =
+          ['[name=nombre]', '[name=apellido]'];
+  for (var i = 0; i < item.length; i++) {
+    $(item[i]).keypress(function() {
+      return soloPermitidos(event);
+    });
+  }
+  for (var i = 0; i < item2.length; i++) {
+    $(item2[i]).keypress(function() {
+      return soloLetras(event);
+    });
+  }
 }
 
-function actualizar(i)
+function verificar_paciente()
 {
-	$('#btn_buscar').button('loading');
-	var post = 'buscar='+$('#buscar').val();
-	post += '&limit='+$('#limit').val();
-	var url, cadena;
-	if (i == 0 || i == base_url+'pacientes/filtrar/')
-		url = base_url+'pacientes/filtrar/0';
-	else
-		url = i;
-	offset = url;
-	$.ajax({
-		url: url,
-		data: post,
-		processData: 'false',
-		dataType: 'json',
-		type: "POST",
-		success: function(datos)
-		{
-			$('#tabla_pacientes tbody').html('');
-			$('.table-responsive h4').remove();
-			$('.pagination').remove();
-			for (var i=0; i<datos.datos.length; i++)
-			{
-					cadena = '<tr href="'+base_url+'pacientes/ver/'+datos.datos[i].id+'">';
-				if(datos.datos[i].historia === null)
-					cadena+= '<td align="center"></td>';
-				else
-					cadena+='<td>'+ datos.datos[i].historia +'</td>';
-				cadena+='<td>'+ datos.datos[i].nombre +' '+datos.datos[i].apellido+'</td>';
-				cadena+='<td>'+ datos.datos[i].f_nacimiento +'</td>';
-				if(datos.datos[i].telefono2 === '')
-					cadena+= '<td>'+datos.datos[i].telefono1+'</td>';
-				else
-					cadena+='<td>'+ datos.datos[i].telefono  +'</td>';
-				if(datos.datos[i].referido_nombre === null)
-					cadena+= '<td></td>';
-				else
-					cadena+='<td>'+ datos.datos[i].referido_nombre +'</td>';
-				cadena+='<td>'+ datos.datos[i].status_nombre +'</td>';
-				cadena+='</tr>';
-				$('#tabla_pacientes tbody').append(cadena);
-				if(!$('#tabla_pacientes tbody').is(':visible'))
-					$('#tabla_pacientes caption').click();
-			}
-			$('.table-responsive').append(datos.paginacion);
-			if(datos.total==0)
-					$('.table-responsive').append('<h4>No se encontraron resultados para '+$('#buscar').val()+'</h4>');
-			enlaces_paginacion();
-			$('#btn_buscar').button('reset');
-		},
-		error: function()
-		{
-			$('#tabla_pacientes').before(alerta('alert-danger','<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
-			$('#btn_buscar').button('reset');
-		}
-	});
-	return true;
+  var item = ['status', 'nombre', 'apellido', 'sexo', 'f_nacimiento', 'l_nacimiento',
+    'telefono', 'direccion', 'estado', 'municipio', 'parroquia'];
+  return verificar(f,item);
+//    if (!verificar(f, ['nombre']))
+//    return false;
 }
 
-$(document).ready(function(){
-	$('#form_buscar').submit(function(e){
-		e.preventDefault();
-		actualizar(0);
-	});
+function guardar() {
+//  if (!verificar_paciente())
+//    return false;
+  $(f+':submit').button('loading');
+  var post = $(f).serialize();
+  var enlace = base_url + "pacientes/guardar";
+  $.ajax({
+    url: enlace,
+    data: post,
+    processData: 'false',
+    type: "POST",
+    success: function(datos) {
+      $(f+':submit').button('reset');
+      if (!$.isNumeric(datos) || datos < 1)
+      {
+        $(f+'.modal-body').append(alerta('alert-danger', '<strong>Problemas al guardar</strong>. Verifique los datos he intente de nuevo'));
+        return false;
+      }
+      else
+      {
+        $(f+'.modal-body').append(alerta('alert-info', '<strong>Paciente guardado con exito.</strong>'));
+        if ($(f+'[name=id]').val() == '')
+          parent.location = base_url + 'pacientes/ver/' + datos;
+      }
+    },
+    error: function() {
+      $(f+'.modal-body').append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+      $(f+':submit').button('reset');
+    }
+  });
+}
 
-	$('#limit').change(function(e){
-		e.preventDefault();
-		actualizar(0);
-	});
+function actualizar_municipios()
+{
+  $('[name=municipio]').html('<option value="">Municipios</option>');
+  $('[name=parroquia]').html('<option value="">Parroquias</option>');
+  if ($('[name=estado]').val() === '')
+    return false;
+  var post = 'estado=' + $('[name=estado]').val();
+  var url = base_url + 'municipios/get';
+  var cadena;
+  $.ajax({
+    url: url,
+    data: post,
+    processData: 'false',
+    dataType: 'json',
+    type: "POST",
+    success: function(datos)
+    {
+      for (var i = 0; i < datos.length; i++)
+      {
+        cadena += '<option value="' + datos[i].id + '">' + datos[i].nombre + '</option>';
+      }
+      $('[name=municipio]').append(cadena);
+    },
+    error: function()
+    {
+      $(f+'.modal-body').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+    }
+  });
+  return true;
+}
 
-	enlaces_paginacion();
+function actualizar_parroquias()
+{
+  $('[name=parroquia]').html('<option value="">Parroquias</option>');
+  if ($('[name=municipio]').val() === '')
+    return false;
+  var post = 'estado=' + $('[name=estado]').val();
+  post += '&municipio=' + $('[name=municipio]').val();
+  var url = base_url + 'parroquias/get';
+  var cadena;
+  $.ajax({
+    url: url,
+    data: post,
+    processData: 'false',
+    dataType: 'json',
+    type: "POST",
+    success: function(datos)
+    {
+      for (var i = 0; i < datos.length; i++)
+      {
+        cadena += '<option value="' + datos[i].id + '">' + datos[i].nombre + '</option>';
+      }
+      $('[name=parroquia]').append(cadena);
+    },
+    error: function()
+    {
+      $(f+'.modal-body').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+    }
+  });
+  return true;
+}
+
+
+$(document).ready(function() {
+  filtrarTeclas();
+  $(".numeric").numeric();
+  $(".integer").numeric(false, function() {
+    alert("Integers only");
+    this.value = "";
+    this.focus();
+  });
+  $(".positive").numeric({negative: false}, function() {
+    alert("No negative values");
+    this.value = "";
+    this.focus();
+  });
+  $(".positive-integer").numeric({decimal: true, negative: false}, function() {
+    alert("Positive integers only");
+    this.value = "";
+    this.focus();
+  });
+
+  $(f).submit(function(e) {
+    e.preventDefault();
+    guardar();
+  });
+
+  $('[name=estado]').change(function(e) {
+    actualizar_municipios();
+  });
+
+  $('[name=municipio]').change(function(e) {
+    actualizar_parroquias();
+  });
+
+  $('[name=f_nacimiento]').datetimepicker({
+    pickTime: false,
+    language: 'es'
+  });
+
+  $('[name=f_ingreso]').datetimepicker({
+    pickTime: false,
+    language: 'es'
+  });
+
+  $.mask.definitions[','] = '[24]';
+  $.mask.definitions[';'] = '[1-9]';
+  $('.phone').mask('0,9;-9999999');
+  $('[name=f_nacimiento]').mask('99-99-9999');
+  $('[name=f_ingreso]').mask('99-99-9999');
 });

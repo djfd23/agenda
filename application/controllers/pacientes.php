@@ -66,7 +66,7 @@ class Pacientes extends CI_Controller {
     $paciente->sexo = '';
     $paciente->f_nacimiento = '';
     $paciente->l_nacimiento = '';
-    $paciente->telefonos = array('');
+    $paciente->telefonos = '';
     $paciente->direccion = '';
     $paciente->estado = '';
     $paciente->municipio = '';
@@ -133,41 +133,46 @@ class Pacientes extends CI_Controller {
       show_404();
       return;
     }
+    
     $this->load->model('municipios_model');
     $this->load->model('parroquias_model');
     $this->load->model('citas_model');
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'pacientes';
 
-    $data1["sexos"] = $this->general_model->get('sexos');
-    $data1["referentes"] = $this->general_model->get('referentes');
-    $data1["estados"] = $this->general_model->get1('estados');
-		$data['especialidades_paciente'] = $this->pacientes_model->get_especialidades($id);
-		$data['diagnosticos_paciente'] = $this->pacientes_model->get_diagnosticos($id);
+    $data["sexos"] = $this->general_model->get('sexos');
+    $data["referentes"] = $this->general_model->get('referentes');
+    $data["estados"] = $this->general_model->get('estados');
+    $data["motivos"] = $this->general_model->get('motivos_citas');
+    $data["status"] = $this->general_model->get('status_citas');
+    $data["status_pacientes"] = $this->general_model->get('status_pacientes');
+    $data["status_especialidades"] = $this->general_model->get('status_especialidades');
+    $data["diagnosticos"] = $this->general_model->get('diagnosticos');
+    $data["especialidades"] = $this->general_model->get('especialidades');
+    
 
-    $data["motivos"] = $this->general_model->get1('motivos_citas');
-    $data["status"] = $this->general_model->get1('status_citas');
-    $data1["status_pacientes"] = $this->general_model->get1('status_pacientes');
-    $data["status_especialidades"] = $this->general_model->get1('status_especialidades');
-    $data["diagnosticos"] = $this->general_model->get1('diagnosticos');
-    $data["especialidades"] = $this->general_model->get1('especialidades');
 		$data["especialistas"] = $this->usuarios_model->get_especialistas();
 
     $data['paciente'] = $this->pacientes_model->get_info($id);
+		$data['especialidades_paciente'] = $this->pacientes_model->get_especialidades($id);
+		$data['diagnosticos_paciente'] = $this->pacientes_model->get_diagnosticos($id);
+    //quitamos las llaves de los telefonos para poder trabajar mas facil
     $data['paciente']->telefonos = str_replace(array('{', '}'), array('', ''), $data['paciente']->telefonos);
-    $data1['paciente'] = $this->pacientes_model->get($id);
-    $data1['paciente']->telefonos = explode(',', str_replace(array('{', '}'), array('', ''), $data['paciente']->telefonos));
-    $data1['municipios'] = $this->municipios_model->get($data1['paciente']->estado);
-    $data1['parroquias'] = $this->parroquias_model->get($data1['paciente']->estado, $data1['paciente']->municipio);
+    $data['municipios'] = $this->municipios_model->get($data['paciente']->estado);
+    $data['parroquias'] = $this->parroquias_model->get($data['paciente']->estado, $data['paciente']->municipio);
+    
 		$data['citas'] = $this->citas_model->citas_pacientes($id, date('d-m-Y'), 0); //ver las citas de hoy
 
+    $data['tabla_citas'] = $this->load->view('citas/tabla_citas', $data, TRUE);
     $data['identificacion'] = $this->load->view('pacientes/identificacion', $data, TRUE);
-		$data['modal_diagnosticos'] = $this->load->view('pacientes/modal_diagnosticos', $data, TRUE);
-    $data['modal_especialidades'] = $this->load->view('pacientes/modal_especialidades', $data, TRUE);
     $data['diagnostico'] = $this->load->view('pacientes/diagnostico', $data, TRUE);
+
+    $data['modal_diagnosticos'] = $this->load->view('pacientes/modal_diagnosticos', $data, TRUE);
+    $data['modal_especialidades'] = $this->load->view('pacientes/modal_especialidades', $data, TRUE);
     $data['modal_nueva_cita'] = $this->load->view('citas/modal_nueva', $data, TRUE);
     $data['modal_editar_cita'] = $this->load->view('citas/modal_editar', $data, TRUE);
-    $data['modal_identificacion'] = $this->load->view('pacientes/modal_identificacion', $data1, TRUE);
+    $data['modal_identificacion'] = $this->load->view('pacientes/modal_identificacion', $data, TRUE);
+    
     $this->load->view('templates/cabecera');
     $this->load->view('templates/menu', $data);
     $this->load->view('pacientes/ver_1', $data);
@@ -265,7 +270,7 @@ class Pacientes extends CI_Controller {
       $paciente = $this->input->post();
       echo $this->pacientes_model->guardar($paciente);
     } else {
-      echo validation_errors();
+      echo -1;
     }
   }
 

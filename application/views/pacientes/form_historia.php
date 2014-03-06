@@ -1,6 +1,6 @@
 
-<form role="form" id="form_identificacion" class="disabled">
-  <fieldset disabled>
+<form role="form" id="form_historia" class="disabled">
+  <fieldset>
   <div class="container">
     <!--<div class="row">-->
     <div class="page-header" style="margin-top: 0px;"><h3><?php echo "Historia del Paciente $paciente->nombre $paciente->apellido"; ?></h3></div>
@@ -23,7 +23,7 @@
       <div class="form-group col-md-3">
         <strong>Gestación</strong>
         <div class="checkbox">
-          <label><input type="checkbox" name="desado" value="true"> Deseado</label>
+          <label><input type="checkbox" name="deseado" value="true"> Deseado</label>
         </div>
         <div class="checkbox">
           <label><input type="checkbox" name="controlado" value="true"> Controlado</label>
@@ -135,5 +135,3 @@
   </div>
   </fieldset>
 </form>
-
-<script src="<?= base_url(); ?>media/js/fn_telefonos.js"></script>
