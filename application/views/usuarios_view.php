@@ -7,7 +7,7 @@
 
     <div class='form-group'>
       <label class='sr-only'>Límite</label>
-      <select class='form-control' id='limit'>
+      <select class='form-control' name='limit'>
         <?php
         foreach ($limites as $row) {
           echo '<option value="' . $row->nombre . '">' . $row->nombre . '</option>';
@@ -17,7 +17,7 @@
     </div>
     <div class='form-group'>
       <label class='sr-only'>Buscar </label>
-      <input type='search' class='form-control' id='buscar' placeholder='Buscar'>
+      <input type='search' class='form-control' name='buscar' placeholder='Buscar'>
     </div>
     <button type="submit" class="btn btn-default" id='btn_buscar' data-loading-text="Buscando..."><span class="glyphicon glyphicon-search"></span> Buscar</button>
   </form>
@@ -44,6 +44,7 @@
         <?php } ?>
       </tbody>
     </table>
+    <?= $paginacion; ?>
   </div>
 </div>
 

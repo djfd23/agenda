@@ -53,7 +53,9 @@ class Citas extends CI_Controller{
 	{
     $data['usuario'] = (object) $this->session->all_userdata();
 		$data["menu"] = 'especialistas';
-		$data["especialistas"] = $this->usuarios_model->get_especialistas();
+		$data["especialistas_dia"] = $this->usuarios_model->get_especialistas(1);
+		$data["especialistas_tarde"] = $this->usuarios_model->get_especialistas(2);
+		$data["especialistas_completo"] = $this->usuarios_model->get_especialistas(3);
 		$data["motivos"] = $this->general_model->get1('motivos_citas');
 		$data["status"] = $this->general_model->get1('status_citas');
 		$data['modal_editar_cita'] = $this->load->view('citas/modal_editar', $data, TRUE);

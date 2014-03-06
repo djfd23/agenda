@@ -7,7 +7,49 @@
           <h4 class="modal-title" id="myModalLabel">Datos del Paciente</h4>
         </div>
         <div class="modal-body">
-          <div class="row" id="row_identificacion">
+          <div class="row">
+            <?php
+            if ($this->session->userdata('grupo_usuario') == 1 || $this->session->userdata('grupo_usuario') == 2) {
+              echo '<div class="form-group col-md-3">
+              <label for="historia">Historia</label>
+              <input type="text" class="form-control positive-integer" name="historia" placeholder="# Historia" value="' . $paciente->historia . '">
+              </div>';
+              echo '<div class="form-group col-md-3">
+              <label for="f_ingreso">Fecha de Ingreso</label>
+              <input type="text" class="form-control" name="f_ingreso" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY"';
+              if (strtotime($paciente->f_ingreso)) {
+                echo ' value="' . date('d-m-Y', strtotime($paciente->f_ingreso)) . '"';
+              }
+              echo '></div>';
+            }
+            ?>
+            <div class="form-group col-md-3">
+              <label for="status">Status</label>
+              <select class="form-control" name="status" required>
+                <option value="">Status</option>
+                <?php
+                foreach ($status_pacientes as $row) {
+                  if ($row->id == $paciente->status) {
+                    echo '<option value="' . $row->id . '" selected>' . $row->nombre . '</option>';
+                  } else {
+                    echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
+                  }
+                }
+                ?>
+              </select>
+            </div>
+            <div class="form-group col-md-3">
+              <label for="f_status">Fecha de Status</label>
+              <input type="text" class="form-control" name="f_status" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY"
+              <?php
+              if (strtotime($paciente->f_status)) {
+                echo ' value="' . date('d-m-Y', strtotime($paciente->f_status)) . '" ';
+              }
+              ?>
+                     required>
+            </div>
+          </div>
+          <div class='row' id='row_identificacion'>
             <div class="form-group col-md-3">
               <label for="nombre">Nombre</label>
               <input type="hidden" name="id" value="<?php echo $paciente->id; ?>">

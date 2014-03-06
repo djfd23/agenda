@@ -1,5 +1,8 @@
 <div class="container" >
-	<div class="page-header" style="margin-top: 0px;"><h3>Mis pacientes del día (<?php echo date('d-m-Y'); ?>)</h3></div>
+	<div class="page-header" style="margin-top: 0px;">
+    <h3><span class="glyphicon glyphicon-calendar"></span>
+      Hola <?php echo $this->session->userdata('nombre').' '. $this->session->userdata('apellido');?>, estos son tus pacientes del día 
+      </h3></div>
 	<div class="table-responsive">
 		
 		<table class="table table-hover table-bordered table-condensed" id="tabla_citas_especialista">

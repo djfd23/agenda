@@ -1,7 +1,20 @@
 <form class="form-horizontal" role="form">
   <div class="container-fluid">
+    <?php
+    if(is_numeric($paciente->historia)){
+      echo '<div class="row">'.
+      '<div class="form-group col-md-3 col-sm-4 col-xs-6">
+        <label class="control-label">Historia</label>
+        <p>'.$paciente->historia.'</p>
+      </div>'.
+      '<div class="form-group col-md-3 col-sm-4 col-xs-6">
+        <label class="control-label">Fecha de Ingreso</label>
+        <p>'.date('d-m-Y', strtotime($paciente->f_ingreso)).'</p>
+      </div>'.
+      '</div>';
+    }
+    ?>
     <div class="row">
-
       <div class="form-group col-md-3 col-sm-4 col-xs-6">
         <label class="control-label">Nombre</label>
         <p><?php echo $paciente->nombre; ?></p>

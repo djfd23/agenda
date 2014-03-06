@@ -26,7 +26,7 @@
           if (is_numeric($this->session->userdata('especialidad'))) {
             echo '<li';
             echo $menu === 'mis_citas' ? ' class="active"' : '';
-            echo '><a href="' . base_url() . 'citas">Mis Citas</a></li>';
+            echo '><a href="' . base_url() . 'citas">Citas del día</a></li>';
           }
           ?>
         </ul>

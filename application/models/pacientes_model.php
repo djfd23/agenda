@@ -13,7 +13,7 @@ class Pacientes_model extends CI_Model {
     $valores = '';
     $update = '';
     foreach ($p as $key => $value) {
-      if ($key == 'id') {
+      if ($key == 'id' || $key == 'historia' || $key == 'f_ingreso') {
         continue;
       }
       if ($key != 'telefonos') {
@@ -27,7 +27,7 @@ class Pacientes_model extends CI_Model {
       }
     }
 
-    $sql = "insert into pacientes ($claves ,status,f_status,u_registro,fh_registro) values (" . $valores . ",1," . $this->db->escape(date('d-m-Y')) . ',' . $this->session->userdata('id') . ",localtimestamp)";
+    $sql = "insert into pacientes ($claves ,u_registro,fh_registro) values (" . $valores . "," . $this->session->userdata('id') . ",localtimestamp)";
     $sql2 = "update pacientes set ".$update .
       ",u_modificacion = " . $this->session->userdata('id') .
       ",fh_modificacion = localtimestamp" .

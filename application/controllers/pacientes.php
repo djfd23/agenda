@@ -61,6 +61,8 @@ class Pacientes extends CI_Controller {
 
     $paciente = new stdClass();
     $paciente->id = '';
+    $paciente->historia = '';
+    $paciente->f_ingreso = date('d-m-Y');
     $paciente->nombre = '';
     $paciente->apellido = '';
     $paciente->sexo = '';

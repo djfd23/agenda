@@ -32,6 +32,13 @@ class Usuarios extends CI_Controller {
     $data["turnos"] = $this->general_model->get('turnos');
     $data["especialidades"] = $this->general_model->get('especialidades');
     $data["lista"] = $this->usuarios_model->filtrar(FALSE, 0, 10);
+
+    $this->load->library('pagination');
+      $config['base_url'] = base_url() . 'usuarios/filtrar/';
+      $config['total_rows'] = $this->usuarios_model->total_filtradas(FALSE);
+      $config['per_page'] = 10;
+      $this->pagination->initialize($config);
+    $data['paginacion'] = $this->pagination->create_links();
     $this->load->view('templates/cabecera');
     $this->load->view('templates/menu', $data);
     $this->load->view('usuarios_view', $data);
@@ -43,8 +50,9 @@ class Usuarios extends CI_Controller {
     if ($this->form_validation->run()) {
       $id = is_numeric($this->input->post('id')) == TRUE ? $this->input->post('id') : FALSE;
       echo json_encode($this->usuarios_model->get($id));
-    } else
+    } else {
       return false;
+    }
   }
 
   public function filtrar($i = 0) {
@@ -69,8 +77,9 @@ class Usuarios extends CI_Controller {
         "datos" => $this->usuarios_model->filtrar($buscar, $i, $limit),
         "paginacion" => $this->pagination->create_links());
       echo json_encode($json);
-    } else
+    } else {
       return false;
+    }
   }
 
   public function eliminar() {

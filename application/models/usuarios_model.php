@@ -42,7 +42,8 @@ class Usuarios_model extends CI_Model {
       }
     }
 
-    $sql_insert = "insert into usuarios (" . $claves . ",clave,fh_registro) values (" . $valores . "," . $this->db->escape(sha1(md5($p['cedula']))) . ",localtimestamp)";
+    $sql_insert = "insert into usuarios (" . $claves . ",clave,fh_registro) values (" . $valores . "," .
+      $this->db->escape(sha1(md5($p['cedula']))) . ",localtimestamp)";
     $sql_update = "update usuarios set " . $update . ", fh_modificacion = localtimestamp where id =" . $p['id'];
     if (!is_numeric($p['id'])) {//Si no tiene un id numerico significa que debemos agregarlo
       $this->db->query($sql_insert);
@@ -83,18 +84,15 @@ class Usuarios_model extends CI_Model {
     }
   }
 
-  public function get_especialistas($id = FALSE) {
+  public function get_especialistas($turno = FALSE ) {
     //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
     $sql = 'select * from usuarios_lista where especialidad > 0 and status = 1';
-    if ($id == FALSE) {
-      $sql = $sql . ' order by especialidad, id';
-      $consulta = $this->db->query($sql);
-      return $consulta->result();
-    } else {
-      $sql = $sql . ' and id = ' . (int) $id . ' order by id desc';
-      $consulta = $this->db->query($sql);
-      return $consulta->row();
+    if ($turno !== FALSE) {
+      $sql .= ' and turno = '. (int)$turno;
     }
+    $sql = $sql . ' order by especialidad, id';
+    $consulta = $this->db->query($sql);
+    return $consulta->result();
   }
 
   public function get_total() {
@@ -128,13 +126,17 @@ class Usuarios_model extends CI_Model {
   public function total_filtradas($buscar = FALSE) {
     $buscar = $this->db->escape_like_str($buscar);
 
-    $sql = "select count(*) as total from usuarios_lista";
+    if ($this->session->userdata('grupo_usuario') == 1) {
+      $sql = "select count(*) as total from usuarios_lista where grupo_usuario > 0";
+    } else {
+      $sql = "select count(*) as total from usuarios_lista where grupo_usuario > 1";
+    }
     if ($buscar !== FALSE) {
-      $sql = $sql . " where lower(nombre) like '%" . strtolower($buscar) . "%'";
+      $sql = $sql . " and (lower(nombre) like '%" . strtolower($buscar) . "%'";
       $sql = $sql . " or lower(apellido) like '%" . strtolower($buscar) . "%'";
       $sql = $sql . " or lower(cedula) like '%" . strtolower($buscar) . "%'";
       $sql = $sql . " or lower(grupo_usuario_nombre) like '%" . strtolower($buscar) . "%'";
-      $sql = $sql . " or lower(especialidad_nombre) like '%" . strtolower($buscar) . "%'";
+      $sql = $sql . " or lower(especialidad_nombre) like '%" . strtolower($buscar) . "%')";
     }
     $consulta = $this->db->query($sql);
     return $consulta->row()->total;

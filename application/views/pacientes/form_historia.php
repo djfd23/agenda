@@ -23,13 +23,13 @@
       <div class="form-group col-md-3">
         <strong>Gestación</strong>
         <div class="checkbox">
-          <label><input type="checkbox" name="deseado" value="true"> Deseado</label>
+          <label><input type="checkbox" name="gestacion[]" value="1"> Deseado</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="controlado" value="true"> Controlado</label>
+          <label><input type="checkbox" name="gestacion[]" value="2" checked> Controlado</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="normal" value="true"> Normal</label>
+          <label><input type="checkbox" name="gestacion[]" value="4"> Normal</label>
         </div>
       </div>
       <div class="form-group col-md-3">
@@ -135,3 +135,8 @@
   </div>
   </fieldset>
 </form>
+
+<?php 
+$cad = decbin($number);
+?>
+

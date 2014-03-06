@@ -1,17 +1,10 @@
 var offset = 0;
 var f = '#form_usuario ';
 
-function verificar_usuario()
-{
-  var item = ['cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'status'];
-  return verificar(f, item);
-}
-
 function actualizar(i)
 {
-  $('#btn_buscar').button('loading');
-  var post = 'buscar=' + $('#buscar').val();
-  post += '&limit=' + $('#limit').val();
+  $('#form_buscar :submit').button('loading');
+  var post = $('#form_buscar').serialize();
   var url, cadena;
   if (i == 0 || i == base_url + 'usuarios/filtrar/')
     url = base_url + 'usuarios/filtrar/0';
@@ -57,12 +50,12 @@ function actualizar(i)
       if (datos.total == 0)
         $('.table-responsive').append('<h4>No se encontraron resultados para ' + $('#buscar').val() + '</h4>');
       enlaces_paginacion();
-      $('#btn_buscar').button('reset');
+      $('#form_buscar :submit').button('reset');
     },
     error: function()
     {
       $('#tabla_usuarios').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
-      $('#btn_buscar').button('reset');
+      $('#form_buscar :submit').button('reset');
     }
   });
   return true;
@@ -160,7 +153,7 @@ function eliminar_p2(id) {
 }
 
 function guardar() {
-  if (!verificar_usuario())
+  if (!verificar(f,['cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'status']))
     return false;
   $(f+':submit').button('loading');
   var post = $(f).serialize();
@@ -279,7 +272,7 @@ $(document).ready(function() {
   enlaces_paginacion();
 
   $('#usuarioModal').on('hidden.bs.modal', function() {
-    limpiar_form(f,['id','cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'status']);
+    limpiar_form(f,['id','cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'especialidad','turno','status']);
     $('#usuarioModal .alert').remove();
   });
 
