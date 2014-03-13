@@ -1,26 +1,34 @@
 <div class="container">
 
   <div class="row">
-    <div class="page-header" style="margin-top: 0px;"><h3><?php echo ucwords(strtolower($paciente->nombre) . ' ' . strtolower($paciente->apellido)); ?></h3></div>
+    <div class="page-header" style="margin-top: 0px;">
+      <h3><?php
+        echo ucwords(strtolower($paciente->nombre) . ' ' . strtolower($paciente->apellido));
+        if (is_numeric($paciente->historia))
+          echo " # $paciente->historia";
+        ?>
+      </h3></div>
 
     <ul id="myTab" class="nav nav-pills" style="background: #eee; margin-bottom: 10px; ">
       <li class="active"><a href="#identificacion">Identificación</a></li>
-      <li><a href="#diagnostico">Diagnostico</a></li>
-      <li><a href="#tabla_citas">Citas</a></li>
-      <!--			<li><a href="#representantes">Representantes</a></li>
-            <li><a href="#a_perinatales">Antecedentes Perinatales</a></li>
-            <li><a href="#a_aborto">Antecedentes Aborto</a></li>
-            <li><a href="#a_familiares">Antecedentes Familiares</a></li>-->
+      <?php if (is_numeric($paciente->historia) && $this->session->userdata('grupo_usuario') != 4) { ?>
+        <li><a href="#representantes_tab">Representantes</a></li>
+        <li><a href="#especialidades_tab">Especialidades</a></li>
+        <li><a href="#diagnosticos_tab">Diagnosticos</a></li>
+        <li><a href="#antecedentes_tab">Antecedentes</a></li>
+      <?php } ?>
+      <li><a href="#citas">Citas</a></li>
     </ul>
 
     <div class="tab-content">
       <div class="tab-pane active well" id="identificacion"><?php echo $identificacion; ?></div>
-      <div class="tab-pane well" id="diagnostico"><?php echo $diagnostico; ?></div>
-      <div class="tab-pane well" id="tabla_citas"><?php echo $tabla_citas; ?></div>
-      <!--			<div class="tab-pane well" id="representantes">...</div>
-            <div class="tab-pane well" id="a_perinatales">...</div>
-            <div class="tab-pane well" id="a_aborto">...</div>
-            <div class="tab-pane well" id="a_familiares">...</div>-->
+      <?php if (is_numeric($paciente->historia) && $this->session->userdata('grupo_usuario') != 4) { ?>
+        <div class="tab-pane well" id="representantes_tab"><?php echo $representantes_tab; ?></div>
+        <div class="tab-pane well" id="especialidades_tab"><?php echo $especialidades_tab; ?></div>
+        <div class="tab-pane well" id="diagnosticos_tab"><?php echo $diagnosticos_tab; ?></div>
+        <div class="tab-pane well" id="antecedentes_tab"><?php echo $antecedentes_tab; ?></div>
+      <?php } ?>
+      <div class="tab-pane well" id="citas"><?php echo $tabla_citas; ?></div>
     </div>
 
   </div>
@@ -29,8 +37,9 @@
 echo $modal_nueva_cita;
 echo $modal_editar_cita;
 echo $modal_identificacion;
-echo $modal_diagnosticos;
-echo $modal_especialidades;
+if (is_numeric($paciente->historia) && $this->session->userdata('grupo_usuario') != 4) {
+  echo $modal_representante;
+}
 ?>
 
 <script src="<?php echo base_url(); ?>media/jquery.maskedinput.min.js"></script>
@@ -42,8 +51,9 @@ echo $modal_especialidades;
 
 <script src="<?php echo base_url(); ?>media/js/fn_telefonos.js"></script>
 <script src="<?php echo base_url(); ?>media/js/fn_pacientes.js"></script>
+<script src="<?php echo base_url(); ?>media/js/fn_citas_nuevas.js"></script>
 
-<!--<script src="<?php echo base_url(); ?>media/js/fn_citas_nuevas.js"></script>
-<script src="<?php echo base_url(); ?>media/js/fn_pacientes_diagnosticos.js"></script>
-<script src="<?php echo base_url(); ?>media/js/fn_pacientes_especialidades.js"></script>
--->
+<?php if (is_numeric($paciente->historia) && $this->session->userdata('grupo_usuario') != 4) { ?>
+  <script src="<?php echo base_url(); ?>media/js/fn_pacientes_diagnosticos.js"></script>
+  <script src="<?php echo base_url(); ?>media/js/fn_pacientes_especialidades.js"></script>
+<?php } ?>

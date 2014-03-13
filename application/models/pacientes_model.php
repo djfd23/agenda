@@ -27,11 +27,27 @@ class Pacientes_model extends CI_Model {
       }
     }
 
-    $sql = "insert into pacientes ($claves ,u_registro,fh_registro) values (" . $valores . "," . $this->session->userdata('id') . ",localtimestamp)";
-    $sql2 = "update pacientes set ".$update .
-      ",u_modificacion = " . $this->session->userdata('id') .
-      ",fh_modificacion = localtimestamp" .
+    if ($this->session->userdata('grupo_usuario') == 1 || $this->session->userdata('grupo_usuario') == 2) {
+      $p['historia'] = !is_numeric($p['historia']) ? 'null' : $p['historia'];
+      $p['f_ingreso'] = !strtotime($p['f_ingreso']) ? 'null' : $this->db->escape($p['f_ingreso']);
+      $sql = "insert into pacientes ($claves ,historia,f_ingreso,u_registro,fh_registro) values (" . $valores . "," .
+        $p['historia'] . "," . $p['f_ingreso'] . "," . $this->session->userdata('id') . ",localtimestamp)";
+      $sql2 = "update pacientes set " . $update .
+        " ,historia = " . $p['historia'] .
+        " ,f_ingreso = " . $p['f_ingreso'] .
+        " ,u_modificacion = " . $this->session->userdata('id') .
+        " ,fh_modificacion = localtimestamp" .
+        " where id =" . $p['id'];
+    } else {
+    $sql = "insert into pacientes ($claves ,u_registro,fh_registro) values (" . $valores . "," .
+      $this->session->userdata('id') . ",localtimestamp)";
+    $sql2 = "update pacientes set " . $update .
+      " ,u_modificacion = " . $this->session->userdata('id') .
+      " ,fh_modificacion = localtimestamp" .
       " where id =" . $p['id'];
+    }
+
+
 
     if (!is_numeric($p['id'])) {
       $this->db->query($sql);
@@ -151,6 +167,12 @@ class Pacientes_model extends CI_Model {
   }
 
   //Devuelve la lista de especialidades a las que esta asociado el paciente
+  public function get_representantes($id) {
+    $sql = "select * from pacientes_representantes_lista where paciente = $id order by representante_nombre";
+    $consulta = $this->db->query($sql);
+    return $consulta->result();
+  }
+
   public function get_especialidades($id) {
     $sql = "select * from pacientes_especialidades_lista where paciente = $id order by especialidad_nombre";
     $consulta = $this->db->query($sql);
@@ -173,7 +195,7 @@ class Pacientes_model extends CI_Model {
         return $diagnostico;
       }
     }
-    $sql = "insert into pacientes_diagnosticos values($id,$diagnostico)";
+    $sql = "insert into pacientes_diagnosticos values($id,$diagnostico,localtimestamp," . $this->session->userdata('id') . ")";
     if ($this->db->query($sql)) {
       return $this->db->affected_rows();
     } else {
@@ -181,15 +203,16 @@ class Pacientes_model extends CI_Model {
     }
   }
 
-  public function agregar_especialidad($id, $especialidad, $status) {
+  public function agregar_especialidad($id, $especialidad, $status, $f_status) {
+    $f_status = $this->db->escape($f_status);
     //Si ya esta relacionado el paciente con la especialidad simplemente editamos el status
     $sql = "select count(*) as total from pacientes_especialidades where paciente=$id and especialidad=$especialidad";
     $consulta = $this->db->query($sql);
 
     if ($consulta->row()->total == 0) {
-      $sql = "insert into pacientes_especialidades values($id,$especialidad,$status)";
+      $sql = "insert into pacientes_especialidades values($id,$especialidad,$status,localtimestamp," . $this->session->userdata('id') . ",$f_status)";
     } else {
-      $sql = "update pacientes_especialidades set status=$status where paciente=$id and especialidad=$especialidad";
+      $sql = "update pacientes_especialidades set status=$status, f_status=$f_status where paciente=$id and especialidad=$especialidad";
     }
 
     if ($this->db->query($sql)) {
@@ -209,6 +232,19 @@ class Pacientes_model extends CI_Model {
   public function eliminar_diagnostico($id, $diagnostico) {
     //Eliminamos el elemento 
     $sql = "delete from pacientes_diagnosticos where paciente = $id and diagnostico = $diagnostico";
+    $this->db->query($sql);
+    return $this->db->affected_rows();
+  }
+
+  public function asignar_historia($paciente) {
+    //Si ya hay un paciente o el numero de historia 
+    $consulta = $this->db->query("select max(historia) as total from pacientes");
+
+    $f_ingreso = $this->db->escape(date('d-m-Y'));
+    $historia = !is_numeric($consulta->row()->total) ? 1 : $consulta->row()->total + 1;
+
+    $sql = "update pacientes set historia = $historia , f_ingreso = $f_ingreso, fh_modificacion = localtimestamp," .
+      " u_modificacion = " . $this->session->userdata('id') . " where id = $paciente";
     $this->db->query($sql);
     return $this->db->affected_rows();
   }

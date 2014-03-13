@@ -125,7 +125,7 @@ class Usuarios extends CI_Controller {
       redirect(base_url());
       exit();
     } else {
-      $data["menu"] = 'administrar';
+      $data["menu"] = '';
       $this->load->view('templates/cabecera');
       $this->load->view('templates/menu', $data);
       $this->load->view('login_view', $data);

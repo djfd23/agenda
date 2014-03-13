@@ -1,40 +1,3 @@
-function alerta(clase, mensaje)
-{
-	var msj = '<div class="alert '+clase+' alert-dismissable">'+
-		'<button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>'+
-		mensaje+'</div>';
-	return msj;
-}
-
-function alerta2(clase, mensaje,id)
-{
-	var msj = '<div class="alert '+clase+' alert-dismissable" name="'+id+'">'+
-		'<button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>'+
-		mensaje+'</div>';
-	return msj;
-}
-
-function citas_limpiar_form()
-{
-	var item = ['[name=motivo]','[name=observaciones]'];
-	for( var i=0; i< item.length; i++)
-		$(''+item[i]).val('');
-//	$('#tabla_citas_especialista tbody').html('');
-}
-
-
-function citas_verificar()
-{
-	var item = ['[name=fecha]','[name=especialista]','[name=motivo]'];
-	for( var i=0; i< item.length; i++)
-		if (vacio($(''+item[i]).val()))
-		{
-			$(item[i]).focus();
-			return false;
-		}
-	return true;
-}
-
 function citas_especialista_actualizar()
 {
 	if( $('[name=especialista]').val()==='' || $('[name=fecha]').val()==='')
@@ -59,7 +22,7 @@ function citas_especialista_actualizar()
 			{
 				cadena = '<tr>';
 				if(datos[i].turno !== null)
-					cadena += '<td align="center">'+ datos[i].turno +'</td>';
+					cadena += '<td >'+ datos[i].turno +'</td>';
 				else
 					cadena += '<td></td>';
 				if(datos[i].historia !== null)

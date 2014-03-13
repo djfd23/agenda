@@ -39,7 +39,7 @@
         <label class="control-label">Lugar de Nacimiento</label>
         <p><?php echo $paciente->l_nacimiento; ?></p>
       </div>
-      <div class="form-group col-md-3 col-sm-4 col-xs-6">
+      <div class="form-group col-md-6 col-sm-4 col-xs-6">
         <label class="control-label">Teléfonos</label>
         <p><?php echo str_replace(",", ", ", $paciente->telefonos); ?></p>
       </div>
@@ -85,8 +85,11 @@
       </div>
 
       <div class="form-group col-md-12">
-        <button type="button" class="btn btn-default" data-toggle="modal" data-target="#editar_identificacion">
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#editar_identificacion">
           <span class="glyphicon glyphicon-edit"></span> Editar Paciente</button>
+        <?php if (!is_numeric($paciente->historia)){
+          //echo '<a href="'.  base_url().'pacientes/asignar_historia/'.$paciente->id.'" class="btn btn-info"><span class="glyphicon glyphicon-ok"></span> Asignar Historia</a>';
+        } ?>
       </div>
 
     </div>

@@ -1,29 +1,45 @@
 <div class="row">
-	<div class="col-xs-12">
-		<p><b>Diagnostico: </b>
-			<?php
-			$texto = '';
-			foreach ($diagnosticos_paciente as $row) {
-				$texto .= strlen($texto) > 1 ? ', ' : '';
-				$texto .= "$row->diagnostico_nombre";
-			}
-			echo $texto;
-			?></p>
+  <form role="form" id="form_diagnosticos">
+    <div class="form-group col-xs-3">
+      <input type="hidden" name="paciente" value="<?php echo $paciente->id; ?>">
+      <select class="form-control" name="diagnostico" required>
+        <option value="">Diagnosticos</option>
+        <?php
+        foreach ($diagnosticos as $row) {
+          echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
+        }
+        ?>
+        <option value="-100">+ Nuevo Diagnostico</option>
+      </select>
+    </div>
+    <div class="form-group col-xs-3">
+      <input type="text" class="form-control" name="nombre" placeholder="Nuevo Diagnostico" maxlength="40" disabled>
+    </div>
+    <div class="form-group col-xs-3">
+      <button type="submit" class="btn btn-success">
+        <span class="glyphicon glyphicon-plus"></span> Agregar Diagnostico</button>					
+    </div>
+  </form>
 
-		<p><b>Especialidades: </b>
-			<?php
-			$texto = '';
-			foreach ($especialidades_paciente as $row) {
-				$texto .= strlen($texto) > 1 ? ', ' : '';
-				$texto .= "$row->especialidad_nombre ($row->status_nombre)";
-			}
-			echo $texto;
-			?></p>
-	</div>
-	<div class="col-xs-12" style="margin-bottom: 10px;">
-		<button class="btn btn-default" data-toggle="modal" data-target="#modal_diagnosticos">
-			<span class="glyphicon glyphicon-edit"></span> Editar Diagnostico</button>
-		<button class="btn btn-default" data-toggle="modal" data-target="#modal_especialidades">
-			<span class="glyphicon glyphicon-edit"></span> Editar Especialidades</button>
-	</div>
+  <div class="col-xs-12 table-responsive" id="info_diagnosticos">
+    <table class="table table-hover table-bordered table-condensed" id="tabla_diagnosticos">
+      <thead>
+        <tr>
+          <th class="col-xs-10">Diagnostico</th><th class="col-xs-2">Eliminar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php
+        foreach ($diagnosticos_paciente as $row) {
+          echo '<tr>' .
+          '<td>' . $row->diagnostico_nombre . '</td>' .
+          '<td> ' .
+          ' <button type="button" class="btn btn-xs btn-danger" onclick="diagnostico_eliminar(' . $row->diagnostico . ');"><span class="glyphicon glyphicon-minus"></span></button>' .
+          '</td>' .
+          '</tr>';
+        }
+        ?>
+      </tbody>
+    </table>
+  </div>
 </div>

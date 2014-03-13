@@ -14,7 +14,7 @@
 						<div class="form-group col-xs-12">
 							<label for="fecha">Fecha</label>
 							<input type="text" class="form-control" name="fecha" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" required>
-							<input type="hidden" name="id" value="<?php echo $paciente->id;?>">
+							<input type="hidden" name="paciente" value="<?php echo $paciente->id;?>">
 						</div>
 						<div class="form-group col-xs-12">
 							<label for="especialista">Especialista</label>
@@ -60,7 +60,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
-        <button type="submit" class="btn btn-primary" name="btn_guardar" data-loading-text="Guardando...">
+        <button type="submit" class="btn btn-success" data-loading-text="Guardando...">
 			<span class="glyphicon glyphicon-save"></span> Guadar Cita</button>
       </div>
 		</form>

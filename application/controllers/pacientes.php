@@ -13,6 +13,9 @@ class Pacientes extends CI_Controller {
     $this->load->model('pacientes_model');
     $this->load->model('usuarios_model');
     $this->load->model('general_model');
+    $this->load->model('municipios_model');
+    $this->load->model('parroquias_model');
+    $this->load->model('citas_model');
     $this->load->library('form_validation');
     if ($this->session->userdata('logged') != TRUE) {
       if (!$this->input->is_ajax_request()) {
@@ -62,7 +65,7 @@ class Pacientes extends CI_Controller {
     $paciente = new stdClass();
     $paciente->id = '';
     $paciente->historia = '';
-    $paciente->f_ingreso = date('d-m-Y');
+    $paciente->f_ingreso = '';
     $paciente->nombre = '';
     $paciente->apellido = '';
     $paciente->sexo = '';
@@ -87,58 +90,12 @@ class Pacientes extends CI_Controller {
     $this->load->view('templates/pie');
   }
 
-  public function historia() {
-    $data['usuario'] = (object) $this->session->all_userdata();
-    $data["menu"] = 'pacientes';
-    $data["sexos"] = $this->general_model->get('sexos');
-    $data["referentes"] = $this->general_model->get('referentes');
-    $data["estados"] = $this->general_model->get('estados');
-    $data["status_pacientes"] = $this->general_model->get('status_pacientes');
-    $paciente = new stdClass();
-    $paciente->id = '';
-    $paciente->nombre = '';
-    $paciente->apellido = '';
-    $paciente->sexo = '';
-    $paciente->f_nacimiento = '';
-    $paciente->l_nacimiento = '';
-    $paciente->telefonos = array('');
-    $paciente->direccion = '';
-    $paciente->estado = '';
-    $paciente->municipio = '';
-    $paciente->parroquia = '';
-    $paciente->observaciones = '';
-    $paciente->referido = '';
-    $paciente->status = '';
-    $paciente->f_status = '';
-    $data['paciente'] = $paciente;
-    $this->load->view('templates/cabecera');
-    $this->load->view('templates/menu', $data);
-    $this->load->view('pacientes/form_historia', $data);
-    $this->load->view('templates/pie');
-  }
-
-  public function nuevo1() {
-    $data['usuario'] = (object) $this->session->all_userdata();
-    $data["menu"] = 'pacientes';
-    $data["sexos"] = $this->general_model->get('sexos');
-    $data["status_pacientes"] = $this->general_model->get('status_pacientes');
-    $data["referentes"] = $this->general_model->get('referentes');
-    $data["estados"] = $this->general_model->get1('estados');
-    $this->load->view('templates/cabecera');
-    $this->load->view('templates/menu', $data);
-    $this->load->view('pacientes/nuevo_historia', $data);
-    $this->load->view('templates/pie');
-  }
-
   public function ver($id = FALSE) {
     if ($id === FALSE or !is_numeric($id)) {
       show_404();
       return;
     }
     
-    $this->load->model('municipios_model');
-    $this->load->model('parroquias_model');
-    $this->load->model('citas_model');
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'pacientes';
 
@@ -147,30 +104,33 @@ class Pacientes extends CI_Controller {
     $data["estados"] = $this->general_model->get('estados');
     $data["motivos"] = $this->general_model->get('motivos_citas');
     $data["status"] = $this->general_model->get('status_citas');
+    $data['paciente'] = $this->pacientes_model->get_info($id);
+    $data['paciente']->telefonos = str_replace(array('{', '}'), array('', ''), $data['paciente']->telefonos);
+    $data['municipios'] = $this->municipios_model->get($data['paciente']->estado);
+    $data['parroquias'] = $this->parroquias_model->get($data['paciente']->estado, $data['paciente']->municipio);
+
+    //Solo cargamos esto si el paciente tiene historia y el usuario no es recepcion
+    $data["parentescos"] = $this->general_model->get('parentescos');
     $data["status_pacientes"] = $this->general_model->get('status_pacientes');
     $data["status_especialidades"] = $this->general_model->get('status_especialidades');
     $data["diagnosticos"] = $this->general_model->get('diagnosticos');
     $data["especialidades"] = $this->general_model->get('especialidades');
-    
-
 		$data["especialistas"] = $this->usuarios_model->get_especialistas();
-
-    $data['paciente'] = $this->pacientes_model->get_info($id);
 		$data['especialidades_paciente'] = $this->pacientes_model->get_especialidades($id);
 		$data['diagnosticos_paciente'] = $this->pacientes_model->get_diagnosticos($id);
-    //quitamos las llaves de los telefonos para poder trabajar mas facil
-    $data['paciente']->telefonos = str_replace(array('{', '}'), array('', ''), $data['paciente']->telefonos);
-    $data['municipios'] = $this->municipios_model->get($data['paciente']->estado);
-    $data['parroquias'] = $this->parroquias_model->get($data['paciente']->estado, $data['paciente']->municipio);
+		$data['representantes'] = $this->pacientes_model->get_diagnosticos($id);
+    $data['diagnosticos_tab'] = $this->load->view('pacientes/diagnostico', $data, TRUE);
+    $data['especialidades_tab'] = $this->load->view('pacientes/especialidades', $data, TRUE);
+    $data['representantes_tab'] = $this->load->view('pacientes/representantes', $data, TRUE);
+    $data['gestacion'] = str_split("1001");
+    $data['aborto'] = str_split("11100011");
+    $data['antecedentes_tab'] = $this->load->view('pacientes/antecedentes', $data, TRUE);
+    $data['modal_representante'] = $this->load->view('pacientes/modal_representante', $data, TRUE);
     
-		$data['citas'] = $this->citas_model->citas_pacientes($id, date('d-m-Y'), 0); //ver las citas de hoy
-
+    
+    $data['citas'] = $this->citas_model->citas_pacientes($id, date('d-m-Y'), 0); //ver las citas de hoy
     $data['tabla_citas'] = $this->load->view('citas/tabla_citas', $data, TRUE);
     $data['identificacion'] = $this->load->view('pacientes/identificacion', $data, TRUE);
-    $data['diagnostico'] = $this->load->view('pacientes/diagnostico', $data, TRUE);
-
-    $data['modal_diagnosticos'] = $this->load->view('pacientes/modal_diagnosticos', $data, TRUE);
-    $data['modal_especialidades'] = $this->load->view('pacientes/modal_especialidades', $data, TRUE);
     $data['modal_nueva_cita'] = $this->load->view('citas/modal_nueva', $data, TRUE);
     $data['modal_editar_cita'] = $this->load->view('citas/modal_editar', $data, TRUE);
     $data['modal_identificacion'] = $this->load->view('pacientes/modal_identificacion', $data, TRUE);
@@ -193,23 +153,7 @@ class Pacientes extends CI_Controller {
     }
   }
 
-  public function ver_info_paciente() {
-    $this->form_validation->set_rules('id', 'id', 'trim|integer');
-    if (!$this->form_validation->run()) {
-      return false;
-    } else {
-      $id = is_numeric($this->input->post('id')) ? $this->input->post('id') : FALSE;
-      $data["sexos"] = $this->general_model->get('sexos');
-      $data["referentes"] = $this->general_model->get('referentes');
-      $data["estados"] = $this->general_model->get('estados');
-      $data["status_pacientes"] = $this->general_model->get('status_pacientes');
-
-      $data['paciente'] = $this->pacientes_model->get_info($id);
-      $this->load->view('pacientes/identificacion', $data);
-    }
-  }
-
-  public function get() {
+  public function get_paciente() {
     $this->form_validation->set_rules('id', 'id', 'trim|integer');
     if ($this->form_validation->run()) {
       $id = is_numeric($this->input->post('id')) == TRUE ? $this->input->post('id') : FALSE;
@@ -260,8 +204,8 @@ class Pacientes extends CI_Controller {
     $this->form_validation->set_rules('apellido', 'Apellido', 'trim|required|max_length[100]');
     $this->form_validation->set_rules('sexo', 'sexo', 'trim|required|integer');
     $this->form_validation->set_rules('f_nacimiento', 'Fecha de Nacimiento', 'trim|required');
-    $this->form_validation->set_rules('l_nacimiento', 'Lugar de Nacimiento', 'trim|required|max_length[255]');
-    $this->form_validation->set_rules('direccion', 'direccion', 'trim|required|max_length[255]');
+    $this->form_validation->set_rules('l_nacimiento', 'Lugar de Nacimiento', 'trim|required|max_length[100]');
+    $this->form_validation->set_rules('direccion', 'direccion', 'trim|required|max_length[200]');
     $this->form_validation->set_rules('estado', 'estado', 'trim|required|integer');
     $this->form_validation->set_rules('municipio', 'municipio', 'trim|required|integer');
     $this->form_validation->set_rules('parroquia', 'parroquia', 'trim|required|integer');
@@ -316,14 +260,14 @@ class Pacientes extends CI_Controller {
 
   public function agregar_diagnostico() {
     $this->load->library('form_validation');
-    $this->form_validation->set_rules('id', 'id', 'trim|integer');
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
     $this->form_validation->set_rules('diagnostico', 'diagnostico', 'trim|required|integer');
-    $this->form_validation->set_rules('diagnostico_nombre', 'diagnostico_nombre', 'trim|max_length[100]');
+    $this->form_validation->set_rules('nombre', 'nombre', 'trim|max_length[40]');
     if ($this->form_validation->run()) {
-      $id = $this->input->post('id');
+      $paciente = $this->input->post('paciente');
       $diagnostico = $this->input->post('diagnostico');
-      $diagnostico_nombre = $this->input->post('diagnostico_nombre');
-      echo $this->pacientes_model->agregar_diagnostico($id, $diagnostico, $diagnostico_nombre);
+      $nombre = $this->input->post('nombre');
+      echo $this->pacientes_model->agregar_diagnostico($paciente, $diagnostico, $nombre);
     } else {
       echo '-1';
     }
@@ -331,10 +275,10 @@ class Pacientes extends CI_Controller {
 
   public function eliminar_diagnostico() {
     $this->load->library('form_validation');
-    $this->form_validation->set_rules('id', 'id', 'trim|required|integer');
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
     $this->form_validation->set_rules('diagnostico', 'diagnostico', 'trim|required|integer');
     if ($this->form_validation->run()) {
-      $id = $this->input->post('id');
+      $id = $this->input->post('paciente');
       $diagnostico = $this->input->post('diagnostico');
       echo $this->pacientes_model->eliminar_diagnostico($id, $diagnostico);
     } else {
@@ -350,6 +294,12 @@ class Pacientes extends CI_Controller {
     } else {
       return false;
     }
+  }
+  public function asignar_historia($id){
+    if(!is_numeric($id))
+      return show_404();
+    $this->pacientes_model->asignar_historia($id);
+    redirect(base_url().'pacientes/ver/'.$id);
   }
 
 }

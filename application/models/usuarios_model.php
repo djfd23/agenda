@@ -88,7 +88,7 @@ class Usuarios_model extends CI_Model {
     //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
     $sql = 'select * from usuarios_lista where especialidad > 0 and status = 1';
     if ($turno !== FALSE) {
-      $sql .= ' and turno = '. (int)$turno;
+      $sql .= ' and turno = '. $turno;
     }
     $sql = $sql . ' order by especialidad, id';
     $consulta = $this->db->query($sql);

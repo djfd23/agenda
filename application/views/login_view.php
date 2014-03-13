@@ -16,7 +16,7 @@
           <input type="password" class="form-control" name="clave" placeholder="Contraseña">
         </div>
         <div class="col-xs-12" align="center">
-          <button type="submit" class="btn btn-primary" data-loading-text="Verificando...">Acceder</button>
+          <button type="submit" class="btn btn-success" data-loading-text="Verificando...">Acceder</button>
         </div>
       </div>
     </form>

@@ -1,5 +1,5 @@
 var offset = 0;
-var f = '#form_usuario ';
+var f_user = '#form_usuario ';
 
 function actualizar(i)
 {
@@ -153,10 +153,10 @@ function eliminar_p2(id) {
 }
 
 function guardar() {
-  if (!verificar(f,['cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'status']))
+  if (!verificar(f, ['cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'status']))
     return false;
-  $(f+':submit').button('loading');
-  var post = $(f).serialize();
+  $(f_user + ':submit').button('loading');
+  var post = $(f_user).serialize();
   var enlace = base_url + "usuarios/guardar";
   $.ajax({
     url: enlace,
@@ -164,7 +164,7 @@ function guardar() {
     processData: 'false',
     type: "POST",
     success: function(datos) {
-      $(f+':submit').button('reset');
+      $(f_user + ':submit').button('reset');
       if (!$.isNumeric(datos) || datos < 1)
       {
         if (datos == "-2")
@@ -182,7 +182,7 @@ function guardar() {
     },
     error: function() {
       $('.modal-body').append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
-      $(f+':submit').button('reset');
+      $(f_user + ':submit').button('reset');
     }
   });
 }
@@ -254,7 +254,7 @@ $(document).ready(function() {
     this.focus();
   });
 
-  $(f).submit(function(e) {
+  $(f_user).submit(function(e) {
     e.preventDefault();
     guardar();
   });
@@ -272,7 +272,7 @@ $(document).ready(function() {
   enlaces_paginacion();
 
   $('#usuarioModal').on('hidden.bs.modal', function() {
-    limpiar_form(f,['id','cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'especialidad','turno','status']);
+    limpiar_form(f, ['id', 'cedula', 'nombre', 'apellido', 'sexo', 'correo', 'grupo_usuario', 'especialidad', 'turno', 'status']);
     $('#usuarioModal .alert').remove();
   });
 

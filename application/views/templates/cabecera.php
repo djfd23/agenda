@@ -10,8 +10,8 @@
 		<link href="<?php echo base_url(); ?>media/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen">
 <!--		<link href="<?php // echo base_url(); ?>media/bootstrap/css/bootstrap-theme.min.css" rel="stylesheet" media="screen">-->
 		<link href="<?php echo base_url(); ?>media/bootstrap/css/bootstrap_united.min.css" rel="stylesheet" media="screen">
+<!--		<link href="<?php // echo base_url(); ?>media/bootstrap/css/bootstrap_cerulean.min.css" rel="stylesheet" media="screen">-->
 		<link href="<?php echo base_url(); ?>media/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
-		<!--<link href="<?php // echo base_url(); ?>media/bootstrap/css/bootstrap_cerulean.min.css" rel="stylesheet" media="screen">-->
 		<style>
 			@font-face
 			{

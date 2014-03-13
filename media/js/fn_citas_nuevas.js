@@ -1,3 +1,4 @@
+var f = '#form_cita_nueva ';
 function citas_limpiar_form()
 {
 	var item = ['[name=especialista]','[name=fecha]','[name=motivo]','[name=observaciones]'];
@@ -6,32 +7,18 @@ function citas_limpiar_form()
 	$('#tabla_citas_especialista tbody').html('');
 }
 
-
-function citas_verificar()
-{
-	var item = ['[name=fecha]','[name=especialista]','[name=motivo]'];
-	for( var i=0; i< item.length; i++)
-		if (vacio($('#form_cita_nueva '+item[i]).val()))
-		{
-			$(item[i]).focus();
-			return false;
-		}
-	return true;
-}
-
 function citas_especialista_actualizar()
 {
-	if( $('#form_cita_nueva [name=especialista]').val()==='' || $('#form_cita_nueva [name=fecha]').val()==='')
+	if( $(f+'[name=especialista]').val()==='' || $(f+'[name=fecha]').val()==='')
 	{
 		$('#tabla_citas_especialista tbody').html('');
 		return false;
 	}
-	var post = 'especialista='+$('#form_cita_nueva [name=especialista]').val();
-	post += '&fecha='+$('#form_cita_nueva [name=fecha]').val();
-	var url, cadena;
-	url = base_url+'citas/citas_especialistas';
+	var post = 'especialista='+$(f+'[name=especialista]').val();
+	post += '&fecha='+$(f+'[name=fecha]').val();
+	var cadena;
 	$.ajax({
-		url: url,
+		url: base_url+'citas/citas_especialistas',
 		data: post,
 		processData: 'false',
 		dataType: 'json',
@@ -65,7 +52,7 @@ function citas_especialista_actualizar()
 
 function citas_paciente_actualizar(condicion)
 {
-	var post = 'paciente='+$('[name=id]').val();
+	var post = 'paciente='+$(f+'[name=paciente]').val();
 	post += '&condicion='+condicion;
 	var url, cadena;
 	url = base_url+'citas/citas_pacientes';
@@ -111,6 +98,7 @@ function citas_paciente_actualizar(condicion)
 	return true;
 }
 
+var f2= '#form_cita_editar ';
 function citas_get(id)
 {
 	var url = base_url+'citas/get';
@@ -124,13 +112,13 @@ function citas_get(id)
 		success: function(datos)
 		{
 			$('#modal_cita_editar').modal('show');
-			$('#form_cita_editar [name=id_cita]').val(datos.id);
-			$('#form_cita_editar [name=fecha]').val(datos.fecha);
-			$('#form_cita_editar [name=especialista]').val(datos.especialista);
-			$('#form_cita_editar [name=motivo]').val(datos.motivo);
-			$('#form_cita_editar [name=status]').val(datos.status);
-			$('#form_cita_editar [name=turno]').val(datos.turno);
-			$('#form_cita_editar [name=observaciones]').val(datos.observaciones);
+			$('[name=id_cita]').val(datos.id);
+			$(f2+'[name=fecha]').val(datos.fecha);
+			$(f2+'[name=especialista]').val(datos.especialista);
+			$(f2+'[name=motivo]').val(datos.motivo);
+			$(f2+'[name=status]').val(datos.status);
+			$(f2+'[name=turno]').val(datos.turno);
+			$(f2+'[name=observaciones]').val(datos.observaciones);
 		},
 		error: function() 
 		{
@@ -227,13 +215,8 @@ function citas_eliminar_p2(id){
 }
 
 function citas_nuevas_guardar(){
-	if (!citas_verificar()) return false;
-	$('#form_cita_nueva [name=btn_guardar]').button('loading');
-	var post = "paciente="+$('#form_cita_nueva [name=id]').val();
-	post += "&especialista="+$('#form_cita_nueva [name=especialista]').val();
-	post += "&fecha="+$('#form_cita_nueva [name=fecha]').val();
-	post += "&motivo="+$('#form_cita_nueva [name=motivo]').val();
-	post += "&observaciones="+$('#form_cita_nueva [name=observaciones]').val();
+	$(f+'[name=btn_guardar]').button('loading');
+	var post = $(f).serialize();
 	var enlace = base_url +"citas/agregar";
 	$.ajax({
 		url: enlace,
@@ -241,7 +224,7 @@ function citas_nuevas_guardar(){
 		processData: 'false',
 		type: "POST",
 		success: function(datos){
-			$('#form_cita_nueva [name=btn_guardar]').button('reset');
+			$(f+':submit').button('reset');
 			if(!$.isNumeric(datos) || datos<1)
 			{
 				if (datos== "-2")
@@ -263,15 +246,14 @@ function citas_nuevas_guardar(){
 		},
 		error: function(){
 			$('#modal_cita_nueva .modal-body').append(alerta('alert-danger','<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
-			$('#form_cita_nueva [name=btn_guardar]').button('reset');
+			$(f+':submit').button('reset');
 		}
 	});
 }
 
 function citas_editar_guardar(){
-	$('#form_cita_editar [name=btn_guardar]').button('loading');
-	var post = "id="+$('#form_cita_editar [name=id_cita]').val();
-	post += "&observaciones="+$('#form_cita_editar [name=observaciones]').val();
+	$(f2+':submit').button('loading');
+	var post = $(f2).serialize();
 	var enlace = base_url +"citas/editar";
 	$.ajax({
 		url: enlace,
@@ -279,7 +261,7 @@ function citas_editar_guardar(){
 		processData: 'false',
 		type: "POST",
 		success: function(datos){
-			$('#form_cita_editar [name=btn_guardar]').button('reset');
+			$(f2+':submit').button('reset');
 			if(!$.isNumeric(datos) || datos<1)
 			{
 				if (datos== "-2")
@@ -296,18 +278,18 @@ function citas_editar_guardar(){
 		},
 		error: function(){
 			$('#modal_cita_editar .modal-body').append(alerta('alert-danger','<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
-			$('#form_cita_editar [name=btn_guardar]').button('reset');
+			$(f2+':submit').button('reset');
 		}
 	});
 }
 
 $(document).ready(function(){
-	$('#form_cita_nueva').submit(function(e){
+	$(f).submit(function(e){
 		e.preventDefault();
 		citas_nuevas_guardar();
 	});
 
-	$('#form_cita_editar').submit(function(e){
+	$(f2).submit(function(e){
 		e.preventDefault();
 		citas_editar_guardar();
 	});
@@ -331,7 +313,7 @@ $(document).ready(function(){
 	$('#l2 a').click(function(e){
 		e.preventDefault();
 		citas_paciente_actualizar(-1);
-		$('#l0').attr('class','0');
+		$('#l0').attr('class','');
 		$('#l1').attr('class','');
 		$('#l2').attr('class','active');
 	});

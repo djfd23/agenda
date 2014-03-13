@@ -1,35 +1,20 @@
 
-<form role="form" id="form_historia" class="disabled">
+<form role="form" id="form_antecedentes" class="disabled">
   <fieldset>
-  <div class="container">
     <!--<div class="row">-->
-    <div class="page-header" style="margin-top: 0px;"><h3><?php echo "Historia del Paciente $paciente->nombre $paciente->apellido"; ?></h3></div>
-    <!--</div>-->
-    <div class="row" id="row_identificacion">
-      <div class="form-group col-md-3">
-        <label for="nombre">Nº de Historia</label>
-        <input type="hidden" name="id" value="<?php echo $paciente->id; ?>">
-        <input type="hidden" name="historia" value="<?php echo $paciente->id; ?>">
-        <input type="text" class="form-control" name="nombre" placeholder="Nombre" value="<?php echo $paciente->nombre; ?>" disabled>
-      </div>
-      <div class="form-group col-md-3">
-        <label for="f_ingreso">Fecha de Ingreso</label>
-        <input type="text" class="form-control" name="f_ingreso" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" value="<?php echo $paciente->f_nacimiento; ?>" required>
-      </div>
-    </div>
-    
     <legend>Antecedentes Perinatales</legend>
     <div class="row" id="row_identificacion">
       <div class="form-group col-md-3">
         <strong>Gestación</strong>
         <div class="checkbox">
-          <label><input type="checkbox" name="gestacion[]" value="1"> Deseado</label>
+          <label><input type="checkbox" name="gestacion[]" value="1" <?php if($gestacion[3]==1) echo 'checked'; ?>> Deseado</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="gestacion[]" value="2" checked> Controlado</label>
+          <label><input type="checkbox" name="gestacion[]" value="2" <?php if($gestacion[2]==1) echo 'checked'; ?>> Controlado</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="gestacion[]" value="4"> Normal</label>
+          <label><input type="checkbox" name="gestacion[]" value="4"<?php if($gestacion[1]==1) echo 'checked'; ?>> Normal</label>
+          <input type="hidden" name="gestacion[]" value="8">
         </div>
       </div>
       <div class="form-group col-md-3">
@@ -53,25 +38,26 @@
     <div class="row">
       <div class="form-group col-md-3">
         <div class="checkbox">
-          <label><input type="checkbox" name="aborto" value="true"> Antecedentes de Aborto</label>
+          <label><input type="checkbox" name="aborto[]" value="1" <?php if($aborto[7]==1) echo 'checked'; ?>> Antecedentes de Aborto</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="forceps" value="true"> Forceps</label>
+          <label><input type="checkbox" name="aborto[]" value="2" <?php if($aborto[6]==1) echo 'checked'; ?>> Forceps</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="cesarea" value="true"> Cesarea</label>
+          <label><input type="checkbox" name="aborto[]" value="4" <?php if($aborto[5]==1) echo 'checked'; ?>> Cesarea</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="rnt" value="true"> RNT</label>
+          <label><input type="checkbox" name="aborto[]" value="8" <?php if($aborto[4]==1) echo 'checked'; ?>> RNT</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="rnpt" value="true"> RNPT</label>
+          <label><input type="checkbox" name="aborto[]" value="16" <?php if($aborto[3]==1) echo 'checked'; ?>> RNPT</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="itricia" value="true"> Itricia</label>
+          <label><input type="checkbox" name="aborto[]" value="32" <?php if($aborto[2]==1) echo 'checked'; ?>> Itricia</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="cianosis" value="true"> Cianosis</label>
+          <label><input type="checkbox" name="aborto[]" value="64" <?php if($aborto[1]==1) echo 'checked'; ?>> Cianosis</label>
+          <input type="hidden" name="aborto[]" value="128">
         </div>
       </div>
       <div class="form-group col-md-3">
@@ -100,43 +86,47 @@
     <div class="row">
       <div class="form-group col-md-3">
         <div class="checkbox">
-          <label><input type="checkbox" name="madre_sana" value="true"> Madre Sana</label>
+          <label><input type="checkbox" name="familiares[]" value="1"> Madre Sana</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="padre_sano" value="true"> Padre Sano</label>
+          <label><input type="checkbox" name="familiares[]" value="2"> Padre Sano</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="conviven" value="true"> Conviven juntos</label>
+          <label><input type="checkbox" name="familiares[]" value="4"> Conviven juntos</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="planificacion" value="true"> Planificación Familiar</label>
+          <label><input type="checkbox" name="familiares[]" value="8"> Planificación Familiar</label>
         </div>
       </div>
       <div class="form-group col-md-3">
         <div class="checkbox">
-          <label><input type="checkbox" name="alcohol" value="true"> Ingestión de Alcohol</label>
+          <label><input type="checkbox" name="familiares[]" value="16"> Ingestión de Alcohol</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="drogas" value="true"> Drogas</label>
+          <label><input type="checkbox" name="familiares[]" value="32"> Drogas</label>
         </div>
         <div class="checkbox">
-          <label><input type="checkbox" name="consanguinidad" value="true"> Consanguinidad</label>
+          <label><input type="checkbox" name="familiares[]" value="64"> Consanguinidad</label>
+          <input type="hidden" name="familiares[]" value="128">
         </div>
+      </div>
+      <div class="form-group col-md-3">
+        <label for="consideraciones">Patología de la madre</label>
+        <input type="text" class="form-control" name="madre_patologia" value="">
+      </div>
+      <div class="form-group col-md-3">
+        <label for="consideraciones">Patología del padre</label>
+        <input type="text" class="form-control" name="madre_patologia" value="">
       </div>
       <div class="form-group col-md-6">
         <label for="consideraciones">Consideraciones</label>
         <input type="text" class="form-control" name="consideraciones" value="">
       </div>
       <div class="col-md-12">
-        <button type="submit" class="btn btn-primary" name="_guardar" data-loading-text="Guardando...">
-          <span class="glyphicon glyphicon-save"></span> Guardar Historia</button>
+        <button type="submit" class="btn btn-success" data-loading-text="Guardando...">
+          <span class="glyphicon glyphicon-save"></span> Guardar Antecedentes</button>
       </div>
     </div>
-  </div>
   </fieldset>
 </form>
-
-<?php 
-$cad = decbin($number);
-?>
 

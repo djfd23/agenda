@@ -40,7 +40,7 @@ function actualizar(i)
 			{
 					cadena = '<tr href="'+base_url+'pacientes/ver/'+datos.datos[i].id+'">';
 				if(datos.datos[i].historia === null)
-					cadena+= '<td align="center"></td>';
+					cadena+= '<td></td>';
 				else
 					cadena+='<td>'+ datos.datos[i].historia +'</td>';
 				cadena+='<td>'+ datos.datos[i].nombre +' '+datos.datos[i].apellido+'</td>';
