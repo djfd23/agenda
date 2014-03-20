@@ -1,11 +1,15 @@
 <div class="row">
   <div class="form-group col-md-12">
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#representanteModal">
-      <span class="glyphicon glyphicon-edit"></span> Agregar Representante</button>
+    <?php
+    if ($usuario->especialidad == 1 || $usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2) {
+      echo '<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#representanteModal">' .
+      '<span class="glyphicon glyphicon-plus"></span> Agregar Representante</button>';
+    }
+    ?>
   </div>
 
 
-  <div class="col-xs-12 table-responsive">
+  <div class="col-xs-12 table-responsive" id="info_representantes">
     <table class="table table-hover table-bordered table-condensed" id="tabla_representantes">
       <thead>
         <tr>
@@ -22,8 +26,8 @@
           '<td>' . $row->parentesco_nombre . '</td>' .
           '<td>' . $row->ocupacion . '</td>' .
           '<td> ' .
-          ' <button type="button" class="btn btn-xs btn-danger" onclick="representante_editar(' . $row->representamte . ');"><span class="glyphicon glyphicon-minus"></span></button>' .
-          ' <button type="button" class="btn btn-xs btn-danger" onclick="representante_eliminar(' . $row->representante . ');"><span class="glyphicon glyphicon-minus"></span></button>' .
+          ' <button type="button" class="btn btn-xs btn-info" onclick="representante_editar(' . $row->representante . ');"><span class="glyphicon glyphicon-edit"></span></button>' .
+          ' <button type="button" class="btn btn-xs btn-danger" onclick="representante_eliminar(' . $row->representante . ');"><span class="glyphicon glyphicon-minus-sign"></span></button>' .
           '</td>' .
           '</tr>';
         }

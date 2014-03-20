@@ -6,12 +6,14 @@
           <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
           <h4 class="modal-title" id="myModalLabel">Datos del Representante</h4>
         </div>
+        <fieldset <?php if ($usuario->grupo_usuario == 3) echo 'disabled'; ?>>
         <div class="modal-body">
           <div class='row' id='row_identificacion'>
             <div class="form-group col-md-3">
               <label for="cedula">Cedula</label>
               <input type="hidden" name="paciente" value="<?php echo $paciente->id; ?>">
               <input type="hidden" name="representante"value="">
+              <input type="hidden" name="representante1"value="">
               <input type="text" class="form-control" name="cedula" placeholder="Cedula" maxlength="15">
             </div>
             <div class="form-group col-md-3">
@@ -73,6 +75,7 @@
           <button type="submit" class="btn btn-success" data-loading-text="Guardando...">
             <span class="glyphicon glyphicon-save"></span> Guadar Representante</button>
         </div>
+        </fieldset>
       </form>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->

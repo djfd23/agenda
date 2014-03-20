@@ -19,10 +19,10 @@
 				$cadena .= "<td>$row->turno</td><td>$row->historia</td><td>$row->paciente_nombre</td><td>$row->diagnostico</td>".
 					"<td>$row->motivo_nombre</td><td>$row->referido_nombre</td>".
 					"<td>";
-					if (!is_numeric($row->turno))
-						$cadena .= '<button type="button" class="btn btn-xs btn-success" onclick="atender_cita(' . $row->id . ');"> <span class="glyphicon glyphicon-ok"> </span></button> ';
-					$cadena .= '<button type="button" class="btn btn-xs btn-default" onclick="info_cita(' . $row->id . ');"> <span class="glyphicon glyphicon-info-sign"></span></button> ';
-//					$cadena .= '<button type="button" class="btn btn-xs btn-danger" onclick="suspender_cita(' . $row->id . ');"> <span class="glyphicon glyphicon-remove"></span></button> ';
+					if (is_numeric($row->turno))
+						$cadena .= '<a class="btn btn-xs btn-success" href="'.  base_url().'citas/atender/'.$row->id.'" title="Atender Cita"> <span class="glyphicon glyphicon-ok"> </span></a> ';
+					$cadena .= '<a class="btn btn-xs btn-info" href="'.  base_url().'pacientes/ver/'.$row->paciente.'" title="Ver datos del Paciente"> <span class="glyphicon glyphicon-info-sign"></span></a> ';
+					$cadena .= '<button type="button" class="btn btn-xs btn-danger" onclick="suspender_cita(' . $row->id . ');" title="Suspender Cita"> <span class="glyphicon glyphicon-remove"></span></button> ';
 				
 				$cadena .= "</td></tr>";
 				echo $cadena;
@@ -34,7 +34,7 @@
 	</div>
 
 </div>
-<?php echo $modal_editar_cita; ?>
+<?php echo $modal_cita; ?>
 
 <script src="<?php echo base_url(); ?>media/jquery.maskedinput.min.js"></script>
 <script src="<?php echo base_url(); ?>media/moment-2.4.0.js"></script>

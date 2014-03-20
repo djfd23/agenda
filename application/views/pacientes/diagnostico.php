@@ -34,7 +34,7 @@
           echo '<tr>' .
           '<td>' . $row->diagnostico_nombre . '</td>' .
           '<td> ' .
-          ' <button type="button" class="btn btn-xs btn-danger" onclick="diagnostico_eliminar(' . $row->diagnostico . ');"><span class="glyphicon glyphicon-minus"></span></button>' .
+          ' <button type="button" class="btn btn-xs btn-danger" onclick="diagnostico_eliminar(' . $row->diagnostico . ');"><span class="glyphicon glyphicon-minus-sign"></span></button>' .
           '</td>' .
           '</tr>';
         }

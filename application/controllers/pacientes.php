@@ -29,15 +29,15 @@ class Pacientes extends CI_Controller {
 
   public function inicio() {
     if ($this->session->userdata('grupo_usuario') == 3 || is_numeric($this->session->userdata('especialidad'))) {
-      redirect(base_url().'citas');
+      redirect(base_url() . 'citas');
       exit();
     }
-    if($this->session->userdata('grupo_usuario') == 2){
-      redirect(base_url().'pacientes');
+    if ($this->session->userdata('grupo_usuario') == 2) {
+      redirect(base_url() . 'pacientes');
       exit();
     }
-    if($this->session->userdata('grupo_usuario') == 4){
-      redirect(base_url().'pacientes');
+    if ($this->session->userdata('grupo_usuario') == 4) {
+      redirect(base_url() . 'pacientes');
       exit();
     }
     $this->index();
@@ -95,7 +95,7 @@ class Pacientes extends CI_Controller {
       show_404();
       return;
     }
-    
+
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'pacientes';
 
@@ -115,26 +115,27 @@ class Pacientes extends CI_Controller {
     $data["status_especialidades"] = $this->general_model->get('status_especialidades');
     $data["diagnosticos"] = $this->general_model->get('diagnosticos');
     $data["especialidades"] = $this->general_model->get('especialidades');
-		$data["especialistas"] = $this->usuarios_model->get_especialistas();
-		$data['especialidades_paciente'] = $this->pacientes_model->get_especialidades($id);
-		$data['diagnosticos_paciente'] = $this->pacientes_model->get_diagnosticos($id);
-		$data['representantes'] = $this->pacientes_model->get_diagnosticos($id);
+    $data["especialistas"] = $this->usuarios_model->get_especialistas();
+    $data['especialidades_paciente'] = $this->pacientes_model->get_especialidades($id);
+    $data['diagnosticos_paciente'] = $this->pacientes_model->get_diagnosticos($id);
+    $data['representantes'] = $this->pacientes_model->get_representantes($id);
+    $data['hermanos'] = $this->pacientes_model->get_hermanos($id);
     $data['diagnosticos_tab'] = $this->load->view('pacientes/diagnostico', $data, TRUE);
     $data['especialidades_tab'] = $this->load->view('pacientes/especialidades', $data, TRUE);
     $data['representantes_tab'] = $this->load->view('pacientes/representantes', $data, TRUE);
-    $data['gestacion'] = str_split("1001");
-    $data['aborto'] = str_split("11100011");
+    $data['antecedentes'] = $this->pacientes_model->get_antecedentes($id);
     $data['antecedentes_tab'] = $this->load->view('pacientes/antecedentes', $data, TRUE);
     $data['modal_representante'] = $this->load->view('pacientes/modal_representante', $data, TRUE);
-    
-    
+    $data['modal_hermanos'] = $this->load->view('pacientes/modal_hermanos', $data, TRUE);
+
+
     $data['citas'] = $this->citas_model->citas_pacientes($id, date('d-m-Y'), 0); //ver las citas de hoy
     $data['tabla_citas'] = $this->load->view('citas/tabla_citas', $data, TRUE);
     $data['identificacion'] = $this->load->view('pacientes/identificacion', $data, TRUE);
-    $data['modal_nueva_cita'] = $this->load->view('citas/modal_nueva', $data, TRUE);
-    $data['modal_editar_cita'] = $this->load->view('citas/modal_editar', $data, TRUE);
+    $data['v_pacientes'] = 1;
+    $data['modal_cita'] = $this->load->view('citas/modal_cita', $data, TRUE);
     $data['modal_identificacion'] = $this->load->view('pacientes/modal_identificacion', $data, TRUE);
-    
+
     $this->load->view('templates/cabecera');
     $this->load->view('templates/menu', $data);
     $this->load->view('pacientes/ver_1', $data);
@@ -199,19 +200,26 @@ class Pacientes extends CI_Controller {
 
   public function guardar() {
     $this->load->library('form_validation');
-    $this->form_validation->set_rules('f_ingreso', 'f_ingreso', 'trim|max_length[12]');
-    $this->form_validation->set_rules('nombre', 'Nombre', 'trim|required|max_length[100]');
-    $this->form_validation->set_rules('apellido', 'Apellido', 'trim|required|max_length[100]');
-    $this->form_validation->set_rules('sexo', 'sexo', 'trim|required|integer');
-    $this->form_validation->set_rules('f_nacimiento', 'Fecha de Nacimiento', 'trim|required');
-    $this->form_validation->set_rules('l_nacimiento', 'Lugar de Nacimiento', 'trim|required|max_length[100]');
-    $this->form_validation->set_rules('direccion', 'direccion', 'trim|required|max_length[200]');
-    $this->form_validation->set_rules('estado', 'estado', 'trim|required|integer');
-    $this->form_validation->set_rules('municipio', 'municipio', 'trim|required|integer');
-    $this->form_validation->set_rules('parroquia', 'parroquia', 'trim|required|integer');
-    $this->form_validation->set_rules('observaciones', 'observaciones', 'trim');
-    $this->form_validation->set_rules('referido', 'referido', 'trim|integer');
-    $this->form_validation->set_rules('status', 'status', 'trim|integer');
+    if ($this->session->userdata('grupo_usuario') == 4 || is_numeric($this->input->post('id') && !is_numeric($this->pacientes_model->get($this->input->post('id'))->historia))) {
+      $this->form_validation->set_rules('direccion', 'direccion', 'trim|required|max_length[200]');
+      $this->form_validation->set_rules('estado', 'estado', 'trim|required|integer');
+      $this->form_validation->set_rules('municipio', 'municipio', 'trim|required|integer');
+      $this->form_validation->set_rules('parroquia', 'parroquia', 'trim|required|integer');
+    } else {
+      $this->form_validation->set_rules('f_ingreso', 'f_ingreso', 'trim|max_length[12]');
+      $this->form_validation->set_rules('nombre', 'Nombre', 'trim|required|max_length[100]');
+      $this->form_validation->set_rules('apellido', 'Apellido', 'trim|required|max_length[100]');
+      $this->form_validation->set_rules('sexo', 'sexo', 'trim|required|integer');
+      $this->form_validation->set_rules('f_nacimiento', 'Fecha de Nacimiento', 'trim|required');
+      $this->form_validation->set_rules('l_nacimiento', 'Lugar de Nacimiento', 'trim|required|max_length[100]');
+      $this->form_validation->set_rules('direccion', 'direccion', 'trim|required|max_length[200]');
+      $this->form_validation->set_rules('estado', 'estado', 'trim|required|integer');
+      $this->form_validation->set_rules('municipio', 'municipio', 'trim|required|integer');
+      $this->form_validation->set_rules('parroquia', 'parroquia', 'trim|required|integer');
+      $this->form_validation->set_rules('observaciones', 'observaciones', 'trim');
+      $this->form_validation->set_rules('referido', 'referido', 'trim|integer');
+      $this->form_validation->set_rules('status', 'status', 'trim|integer');
+    }
     if ($this->form_validation->run()) {
       $paciente = $this->input->post();
       echo $this->pacientes_model->guardar($paciente);
@@ -222,14 +230,16 @@ class Pacientes extends CI_Controller {
 
   public function agregar_especialidad() {
     $this->load->library('form_validation');
-    $this->form_validation->set_rules('id', 'id', 'trim|integer');
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
     $this->form_validation->set_rules('especialidad', 'especialidad', 'trim|required|integer');
     $this->form_validation->set_rules('status', 'status', 'trim|required|integer');
+    $this->form_validation->set_rules('f_status', 'f_status', 'trim|required|max_length[10]');
     if ($this->form_validation->run()) {
-      $id = $this->input->post('id');
+      $id = $this->input->post('paciente');
       $especialidad = $this->input->post('especialidad');
       $status = $this->input->post('status');
-      echo $this->pacientes_model->agregar_especialidad($id, $especialidad, $status);
+      $f_status = $this->input->post('f_status');
+      echo $this->pacientes_model->agregar_especialidad($id, $especialidad, $status, $f_status);
     } else {
       echo '-1';
     }
@@ -295,11 +305,136 @@ class Pacientes extends CI_Controller {
       return false;
     }
   }
-  public function asignar_historia($id){
-    if(!is_numeric($id))
+
+  public function asignar_historia($id) {
+    if (!is_numeric($id))
       return show_404();
     $this->pacientes_model->asignar_historia($id);
-    redirect(base_url().'pacientes/ver/'.$id);
+    redirect(base_url() . 'pacientes/ver/' . $id);
+  }
+
+  public function agregar_representante() {
+    $this->load->library('form_validation');
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
+    $this->form_validation->set_rules('representante', 'representante', 'trim|integer');
+    $this->form_validation->set_rules('representante1', 'representante', 'trim|integer'); //para indicar si ya el representante esta registrado
+    $this->form_validation->set_rules('cedula', 'cedula', 'trim|max_length[15]');
+    $this->form_validation->set_rules('nombre', 'nombre', 'trim|required|max_length[40]');
+    $this->form_validation->set_rules('apellido', 'apellido', 'trim|required|max_length[40]');
+    $this->form_validation->set_rules('sexo', 'sexo', 'trim|required|integer');
+    $this->form_validation->set_rules('f_nacimiento', 'f_nacimiento', 'trim|max_length[10]');
+    $this->form_validation->set_rules('l_nacimiento', 'l_nacimiento', 'trim|max_length[100]');
+    $this->form_validation->set_rules('direccion', 'direccion', 'trim|max_length[200]');
+    $this->form_validation->set_rules('grado_instruccion', 'grado de instruccion', 'trim|max_length[40]');
+    $this->form_validation->set_rules('ocupacion', 'ocupacion', 'trim|max_length[40]');
+    $this->form_validation->set_rules('parentesco', 'parentesco', 'trim|required|integer');
+    if ($this->form_validation->run()) {
+      echo $this->pacientes_model->agregar_representante($this->input->post());
+    } else {
+      echo '-1';
+    }
+  }
+
+  public function get_representantes_paciente() {
+    $this->form_validation->set_rules('id', 'id', 'trim|required|integer');
+    if ($this->form_validation->run()) {
+      $id = $this->input->post('id');
+      echo json_encode($this->pacientes_model->get_representantes($id));
+    } else {
+      return false;
+    }
+  }
+
+  public function eliminar_representante() {
+    $this->load->library('form_validation');
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
+    $this->form_validation->set_rules('representante', 'representante', 'trim|required|integer');
+    if ($this->form_validation->run()) {
+      $id = $this->input->post('paciente');
+      $representante = $this->input->post('representante');
+      echo $this->pacientes_model->eliminar_representante($id, $representante);
+    } else {
+      echo '-1';
+    }
+  }
+
+  public function get_datos_representante() {
+    $this->form_validation->set_rules('cedula', 'cedula', 'trim|required|max_length[15]');
+    if ($this->form_validation->run()) {
+      $cedula = $this->input->post('cedula');
+      echo json_encode($this->pacientes_model->get_datos_representante($cedula));
+    } else {
+      return false;
+    }
+  }
+
+  public function get_representante() {
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
+    $this->form_validation->set_rules('representante', 'representante', 'trim|required|integer');
+    if ($this->form_validation->run()) {
+      $paciente = $this->input->post('paciente');
+      $representante = $this->input->post('representante');
+      echo json_encode($this->pacientes_model->get_representante($paciente, $representante));
+    } else {
+      return false;
+    }
+  }
+
+  public function guardar_antecedentes() {
+    $this->load->library('form_validation');
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
+    $this->form_validation->set_rules('s_gestacion', 's_gestacion', 'trim|integer');
+    if ($this->form_validation->run()) {
+      echo $this->pacientes_model->guardar_antecedentes((object) $this->input->post());
+    } else {
+      echo '-1';
+    }
+  }
+
+  public function guardar_hermano() {
+    $this->load->library('form_validation');
+    $this->form_validation->set_rules('id', 'id', 'trim|integer');
+    $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
+    $this->form_validation->set_rules('edad', 'edad', 'trim|integer');
+    $this->form_validation->set_rules('sexo', 'sexo', 'trim|integer');
+    $this->form_validation->set_rules('sano', 'sano', 'trim|max_length[40]');
+    $this->form_validation->set_rules('patologia', 'patologia', 'trim|max_length[100]');
+    if ($this->form_validation->run()) {
+      echo $this->pacientes_model->guardar_hermano($this->input->post());
+    } else {
+      echo '-1';
+    }
+  }
+
+  public function get_hermanos() {
+    $this->form_validation->set_rules('id', 'id', 'trim|required|integer');
+    if ($this->form_validation->run()) {
+      $id = $this->input->post('id');
+      echo json_encode($this->pacientes_model->get_hermanos($id));
+    } else {
+      return false;
+    }
+  }
+
+  public function eliminar_hermano() {
+    $this->load->library('form_validation');
+    $this->form_validation->set_rules('id', 'id', 'trim|required|integer');
+    if ($this->form_validation->run()) {
+      $id = $this->input->post('id');
+      echo $this->pacientes_model->eliminar_hermano($id);
+    } else {
+      echo '-1';
+    }
+  }
+
+  public function get_hermano() {
+    $this->form_validation->set_rules('id', 'id', 'trim|required|integer');
+    if ($this->form_validation->run()) {
+      $id = $this->input->post('id');
+      echo json_encode($this->pacientes_model->get_hermano($id));
+    } else {
+      return false;
+    }
   }
 
 }

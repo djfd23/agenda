@@ -1,6 +1,6 @@
 <div class="row">
   <div class="col-md-12" style="margin-bottom: 10px;">
-    <button type="button" class="btn btn-primary" id="btn_cita" data-toggle="modal" data-target="#modal_cita_nueva">
+    <button type="button" class="btn btn-primary" id="btn_cita" data-toggle="modal" data-target="#citaModal">
       <span class="glyphicon glyphicon-calendar"></span> Crear Cita</button>
   </div>
 
@@ -23,17 +23,17 @@
           <?php
           foreach ($citas as $row) {
             echo '<tr>' .
-            '<td align="center">' . $row->fecha . '</td>' .
-            '<td align="center">' . $row->turno . '</td>' .
+            '<td>' . $row->fecha . '</td>' .
+            '<td>' . $row->turno . '</td>' .
             '<td>' . $row->especialista_nombre . '(' . $row->especialidad_nombre . ')' . '</td>' .
             '<td>' . $row->motivo_nombre . '</td>' .
             '<td>' . $row->status_nombre . '</td>' .
             '<td> ';
-            if (!is_numeric($row->turno)) {
+            if (!is_numeric($row->turno) && ($usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2 || $usuario->grupo_usuario == 4)) {
               echo' <button type="button" class="btn btn-xs btn-success" onclick="citas_asignar_turno(' . $row->id . ');"><span class="glyphicon glyphicon-tag"></span></button>';
             }
-            echo ' <button type="button" class="btn btn-xs" onclick="citas_get(' . $row->id . ');"><span class="glyphicon glyphicon-edit"></span></button>' .
-            ' <button type="button" class="btn btn-xs btn-danger" onclick="citas_eliminar(' . $row->id . ');"><span class="glyphicon glyphicon-ban-circle"></span></button>' .
+            echo ' <button type="button" class="btn btn-xs btn-info" onclick="citas_get(' . $row->id . ');"><span class="glyphicon glyphicon-edit"></span></button>' .
+            ' <button type="button" class="btn btn-xs btn-danger" onclick="citas_eliminar(' . $row->id . ');"><span class="glyphicon glyphicon-minus-sign"></span></button>' .
             '</td>' .
             '</tr>';
           }

@@ -28,10 +28,8 @@ class Citas extends CI_Controller {
   public function index() {
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'mis_citas';
-    $data["motivos"] = $this->general_model->get1('motivos_citas');
-    $data["status"] = $this->general_model->get1('status_citas');
-    $data['modal_editar_cita'] = $this->load->view('citas/modal_editar', $data, TRUE);
-    $data["citas"] = $this->citas_model->citas_especialistas(2, date('d-m-Y'));
+    $data['modal_cita'] = $this->load->view('citas/modal_cita', $data, TRUE);
+    $data["citas"] = $this->citas_model->citas_especialistas($this->session->userdata('id'), date('d-m-Y'));
     $this->load->view('templates/cabecera');
     $this->load->view('templates/menu', $data);
     $this->load->view('citas/mis_citas', $data);
@@ -44,22 +42,10 @@ class Citas extends CI_Controller {
     $data["especialistas_dia"] = $this->usuarios_model->get_especialistas(1);
     $data["especialistas_tarde"] = $this->usuarios_model->get_especialistas(2);
     $data["especialistas_completo"] = $this->usuarios_model->get_especialistas(3);
-    $data["motivos"] = $this->general_model->get1('motivos_citas');
-    $data["status"] = $this->general_model->get1('status_citas');
-    $data['modal_editar_cita'] = $this->load->view('citas/modal_editar', $data, TRUE);
-    $this->load->view('templates/cabecera');
-    $this->load->view('templates/menu', $data);
-    $this->load->view('citas/especialistas', $data);
-    $this->load->view('templates/pie');
-  }
-
-  public function mis_citas() {
-    $data['usuario'] = (object) $this->session->all_userdata();
-    $data["menu"] = 'especialistas';
     $data["especialistas"] = $this->usuarios_model->get_especialistas();
     $data["motivos"] = $this->general_model->get1('motivos_citas');
-    $data["status"] = $this->general_model->get1('status_citas');
-    $data['modal_editar_cita'] = $this->load->view('citas/modal_editar', $data, TRUE);
+    $data['v_pacientes'] = 0;
+    $data['modal_cita'] = $this->load->view('citas/modal_cita', $data, TRUE);
     $this->load->view('templates/cabecera');
     $this->load->view('templates/menu', $data);
     $this->load->view('citas/especialistas', $data);
@@ -107,26 +93,15 @@ class Citas extends CI_Controller {
     }
   }
 
-  public function agregar() {
-    $this->load->library('form_validation');
-    $this->form_validation->set_rules('especialista', 'especialista', 'trim|required|integer');
+  public function guardar() {
     $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
+    $this->form_validation->set_rules('id', 'id', 'trim|integer');
     $this->form_validation->set_rules('fecha', 'fecha', 'trim|required|max_length[12]');
+    $this->form_validation->set_rules('especialista', 'especialista', 'trim|required|integer');
     $this->form_validation->set_rules('motivo', 'motivo', 'trim|required|integer');
     $this->form_validation->set_rules('observaciones', 'observaciones', 'trim|max_length[255]');
     if ($this->form_validation->run()) {
-      echo $this->citas_model->agregar((Object) $this->input->post());
-    } else
-      echo '-1';
-  }
-
-  public function editar() {
-    $this->load->library('form_validation');
-    $this->form_validation->set_rules('id', 'Id', 'trim|required|integer');
-    $this->form_validation->set_rules('motivo', 'Motivo', 'trim|required|integer');
-    $this->form_validation->set_rules('observaciones', 'observaciones', 'trim');
-    if ($this->form_validation->run()) {
-      echo $this->citas_model->editar((Object) $this->input->post());
+      echo $this->citas_model->guardar((object) $this->input->post());
     } else
       echo '-1';
   }
@@ -135,7 +110,7 @@ class Citas extends CI_Controller {
     $this->load->library('form_validation');
     $this->form_validation->set_rules('id', 'id', 'trim|integer|required');
     if ($this->form_validation->run()) {
-      echo $this->citas_model->asignar_turno((Object) $this->input->post());
+      echo $this->citas_model->asignar_turno($this->input->post('id'));
     } else
       echo '-1';
   }

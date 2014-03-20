@@ -31,7 +31,7 @@
   </form>
 
 
-  <div class="col-xs-12 table-responsive">
+  <div class="col-xs-12 table-responsive" id="info_especialidades">
     <table class="table table-hover table-bordered table-condensed" id="tabla_especialidades">
       <thead>
         <tr>
@@ -46,7 +46,7 @@
           '<td>' . $row->status_nombre . '</td>' .
           '<td>' . $row->f_status . '</td>' .
           '<td> ' .
-          ' <button type="button" class="btn btn-xs btn-danger" onclick="especialidad_eliminar(' . $row->especialidad . ');"><span class="glyphicon glyphicon-minus"></span></button>' .
+          ' <button type="button" class="btn btn-xs btn-danger" onclick="especialidad_eliminar(' . $row->especialidad . ');"><span class="glyphicon glyphicon-minus-sign"></span></button>' .
           '</td>' .
           '</tr>';
         }

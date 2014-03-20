@@ -1,51 +1,38 @@
-function especialidades_verificar()
-{
-	var item = ['[name=especialidad]', '[name=status]'];
-	for (var i = 0; i < item.length; i++)
-		if (vacio($('#form_especialidades ' + item[i]).val()))
-		{
-			$('#form_especialidades ' + item[i]).focus();
-			return false;
-		}
-	return true;
-}
+var f_esp = '#form_especialidades ';
+var t_esp = '#tabla_especialidades ';
+var i_esp = '#info_especialidades ';
+
 
 function especialidades_guardar() {
-	if (!especialidades_verificar())
-		return false;
-	$('#form_especialidades [name=btn_guardar]').button('loading');
-	var post = "id=" + $('[name=id]').val();
-	post += "&especialidad=" + $('#form_especialidades [name=especialidad]').val();
-	post += "&status=" + $('#form_especialidades [name=status]').val();
-	var enlace = base_url + "pacientes/agregar_especialidad";
+	$(f_esp+':submit').button('loading');
 	$.ajax({
-		url: enlace,
-		data: post,
+		url: base_url + "pacientes/agregar_especialidad",
+		data: $(f_esp).serialize(),
 		processData: 'false',
 		type: "POST",
 		success: function(datos) {
-			$('#form_especialidades [name=btn_guardar]').button('reset');
+			$(f_esp+':submit').button('reset');
 			if (!$.isNumeric(datos) || datos < 1)
 			{
-				$('#form_especialidades .modal-body').append(alerta('alert-danger', '<strong>Problemas al guardar</strong>. Verifique los datos he intente de nuevo'));
+				$(i_esp).append(alerta('alert-danger', '<strong>Problemas al guardar</strong>. Verifique los datos he intente de nuevo'));
 				return false;
 			}
 			else
 			{
-				$('#form_especialidades  .modal-body').append(alerta('alert-info', '<strong>Especialidad asignada con exito.</strong>'));
+				$(i_esp).append(alerta('alert-info', '<strong>Especialidad asignada con exito.</strong>'));
 				actualizar_tabla_especialidades();
 			}
 		},
 		error: function() {
-			$('#form_especialidades .modal-body').append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
-			$('#form_especialidades [name=btn_guardar]').button('reset');
+			$(i_esp).append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+			$(f_esp+':submit').button('reset');
 		}
 	});
 }
 
 function actualizar_tabla_especialidades()
 {
-	var post = 'id=' + $('[name=id]').val();
+	var post = 'id=' + $(f_esp+'[name=paciente]').val();
 	var url, cadena;
 	url = base_url + 'pacientes/get_especialidades_paciente';
 	$.ajax({
@@ -56,37 +43,36 @@ function actualizar_tabla_especialidades()
 		type: "POST",
 		success: function(datos)
 		{
-			$('#tabla_especialidades tbody').html('');
+			$(t_esp+'tbody').html('');
 			for (var i = 0; i < datos.length; i++)
 			{
 				cadena = '<tr>';
 				cadena += '<td>' + datos[i].especialidad_nombre + '</td>';
 				cadena += '<td>' + datos[i].status_nombre + '</td>';
+				cadena += '<td>' + datos[i].f_status + '</td>';
 				cadena += '<td> ';
 				cadena += ' <button type="button" class="btn btn-xs btn-danger" onclick="especialidad_eliminar(' + datos[i].especialidad + ');"><span class="glyphicon glyphicon-minus-sign"></span></button></td>';
 				cadena += '</tr>';
-				$('#tabla_especialidades tbody').append(cadena);
-				if (!$('#tabla_especialidades tbody').is(':visible'))
-					$('#tabla_especialidades caption').click();
+				$(t_esp+'tbody').append(cadena);
+				if (!$(t_esp+'tbody').is(':visible'))
+					$(t_esp+'caption').click();
 			}
 		},
 		error: function()
 		{
-			$('#tabla_especialidades').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+			$(i_esp).append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
 		}
 	});
-	actualizar_diagnostico_paciente();
 	return true;
 }
 
 function especialidad_eliminar(id) {
 	if (!confirm('Esta seguro. ¿Desea eliminarla?'))
 		return false;
-	var post = "id=" + $('[name=id]').val();
+	var post = "id=" + $(f_esp+'[name=paciente]').val();
 	post += "&especialidad=" + id;
-	var url = base_url + 'pacientes/eliminar_especialidad';
 	$.ajax({
-		url: url,
+		url: base_url + 'pacientes/eliminar_especialidad',
 		data: post,
 		processData: 'false',
 		dataType: 'json',
@@ -96,16 +82,16 @@ function especialidad_eliminar(id) {
 			if (datos == 1)
 			{
 				actualizar_tabla_especialidades();
-				$('#tabla_especialidades').before(alerta('alert-info', '<strong>Eliminación realizada con exito.</strong>'));
+				$(i_esp).append(alerta('alert-info', '<strong>Eliminación realizada con exito.</strong>'));
 			}
 			else
 			{
-				$('#tabla_especialidades').before(alerta('alert-danger', '<strong>No se pudo eliminar la especialidad.</strong>'));
+				$(i_esp).append(alerta('alert-danger', '<strong>No se pudo eliminar la especialidad.</strong>'));
 			}
 		},
 		error: function()
 		{
-			$('#tabla_especialidades').before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
+			$(i_esp).append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
 		}
 	});
 	return true;
@@ -113,11 +99,8 @@ function especialidad_eliminar(id) {
 
 
 $(document).ready(function() {
-
-	$('#form_especialidades').submit(function(e) {
+	$(f_esp).submit(function(e) {
 		e.preventDefault();
 		especialidades_guardar();
 	});
-
-
 });

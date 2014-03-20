@@ -34,11 +34,11 @@
   </div>
 </div>
 <?php
-echo $modal_nueva_cita;
-echo $modal_editar_cita;
 echo $modal_identificacion;
+echo $modal_cita;
 if (is_numeric($paciente->historia) && $this->session->userdata('grupo_usuario') != 4) {
   echo $modal_representante;
+  echo $modal_hermanos;
 }
 ?>
 
@@ -56,4 +56,11 @@ if (is_numeric($paciente->historia) && $this->session->userdata('grupo_usuario')
 <?php if (is_numeric($paciente->historia) && $this->session->userdata('grupo_usuario') != 4) { ?>
   <script src="<?php echo base_url(); ?>media/js/fn_pacientes_diagnosticos.js"></script>
   <script src="<?php echo base_url(); ?>media/js/fn_pacientes_especialidades.js"></script>
-<?php } ?>
+  <script src="<?php echo base_url(); ?>media/js/fn_pacientes_representantes.js"></script>
+  <script src="<?php echo base_url(); ?>media/js/fn_pacientes_hermanos.js"></script>
+  <script src="<?php echo base_url(); ?>media/js/fn_pacientes_antecedentes.js"></script>
+<?php
+}
+echo '<script type="text/javascript">'
+. 'var grupo_usuario = '.$usuario->grupo_usuario.';'
+. '</script>';
