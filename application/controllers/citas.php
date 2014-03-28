@@ -28,6 +28,9 @@ class Citas extends CI_Controller {
   public function index() {
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'mis_citas';
+    $data["motivos"] = $this->general_model->get('motivos_citas');
+    $data["especialistas"] = $this->usuarios_model->get_especialistas();
+    $data['v_pacientes'] = 2;
     $data['modal_cita'] = $this->load->view('citas/modal_cita', $data, TRUE);
     $data["citas"] = $this->citas_model->citas_especialistas($this->session->userdata('id'), date('d-m-Y'));
     $this->load->view('templates/cabecera');
@@ -96,8 +99,8 @@ class Citas extends CI_Controller {
   public function guardar() {
     $this->form_validation->set_rules('paciente', 'paciente', 'trim|required|integer');
     $this->form_validation->set_rules('id', 'id', 'trim|integer');
-    $this->form_validation->set_rules('fecha', 'fecha', 'trim|required|max_length[12]');
-    $this->form_validation->set_rules('especialista', 'especialista', 'trim|required|integer');
+    $this->form_validation->set_rules('fecha', 'fecha', 'trim|max_length[12]');
+    $this->form_validation->set_rules('especialista', 'especialista', 'trim|integer');
     $this->form_validation->set_rules('motivo', 'motivo', 'trim|required|integer');
     $this->form_validation->set_rules('observaciones', 'observaciones', 'trim|max_length[255]');
     if ($this->form_validation->run()) {
@@ -125,4 +128,30 @@ class Citas extends CI_Controller {
       echo '-1';
   }
 
+  public function atender($id) {
+    $data['usuario'] = (object) $this->session->all_userdata();
+    $data["menu"] = 'atender';
+    
+    $this->citas_model->atender_cita($id);
+    $data["info_cita"] = $this->citas_model->get_info($id);
+    $data["lista_citas"] = $this->citas_model->get_evolucion($id);
+
+    $this->load->view('templates/cabecera');
+    $this->load->view('templates/menu', $data);
+    $this->load->view('consulta/consulta',$data);
+    $this->load->view('templates/pie');
+  }
+
+  public function atencion_cita() {
+    $this->load->library('form_validation');
+    $this->form_validation->set_rules('id', 'Id', 'trim|required|integer');
+    $this->form_validation->set_rules('status', 'status', 'trim|required|integer');
+    $this->form_validation->set_rules('evolucion', 'evolucion', 'trim');
+    $this->form_validation->set_rules('observaciones', 'observaciones', 'trim');
+    if ($this->form_validation->run()) {
+      echo $this->citas_model->atencion_cita((Object) $this->input->post());
+    } else
+      echo '-1';
+  }
+  
 }

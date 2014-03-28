@@ -134,7 +134,7 @@ class Pacientes_model extends CI_Model {
         $sql .= ')';
       }
     }
-    $sql = $sql . " order by id desc";
+    $sql = $sql . " order by historia desc, id desc";
     $sql = $sql . " limit " . $limit . " offset " . $offset;
     $consulta = $this->db->query($sql);
     return $consulta->result();

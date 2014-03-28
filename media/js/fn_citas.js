@@ -33,7 +33,10 @@ function citas_especialista(especialista1, fecha1) {
         cadena += '<td>' + datos[i].paciente_nombre + '</td>' +
                 '<td>' + datos[i].motivo_nombre + '</td>';
         cadena += '<td>' + datos[i].referido_nombre + '</td>';
-        cadena += '<td>' + datos[i].status_nombre + '</td>';
+        if (datos[i].turno !== null && datos[i].status == 1)
+          cadena += '<td>En Espera</td>';
+        else
+          cadena += '<td>' + datos[i].status_nombre + '</td>';
         cadena += '<td>';
         if (datos[i].turno === null)
           cadena += '<button type="button" class="btn btn-xs btn-success" onclick="citas2_asignar_turno(' + datos[i].id + ');"><span class="glyphicon glyphicon-tag"></span></button>';
@@ -173,7 +176,9 @@ function citas2_get(id) {
       $(f_cita + '[name=id]').val(datos.id);
       $(f_cita + '[name=paciente]').val(datos.paciente);
       $(f_cita + '[name=fecha]').val(datos.fecha);
+      $(f_cita + '[name=fecha]').attr('disabled','disabled');
       $(f_cita + '[name=especialista]').val(datos.especialista);
+      $(f_cita + '[name=especialista]').attr('disabled','disabled');
       $(f_cita + '[name=motivo]').val(datos.motivo);
       $(f_cita + '[name=turno]').val(datos.turno);
       $(f_cita + '[name=observaciones]').val(datos.observaciones);
@@ -196,6 +201,8 @@ $(document).ready(function() {
     $(f_cita).get(0).reset();
     $(f_cita+'[name=id]').val('');
     $(f_cita+'[name=paciente]').val('');
+    $(f_cita + '[name=fecha]').removeAttr('disabled');
+    $(f_cita + '[name=especialista]').removeAttr('disabled');
   });
 
   $(f_cita+'[name=fecha]').datetimepicker({

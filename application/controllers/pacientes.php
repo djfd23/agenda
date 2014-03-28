@@ -211,7 +211,7 @@ class Pacientes extends CI_Controller {
       $this->form_validation->set_rules('apellido', 'Apellido', 'trim|required|max_length[100]');
       $this->form_validation->set_rules('sexo', 'sexo', 'trim|required|integer');
       $this->form_validation->set_rules('f_nacimiento', 'Fecha de Nacimiento', 'trim|required');
-      $this->form_validation->set_rules('l_nacimiento', 'Lugar de Nacimiento', 'trim|required|max_length[100]');
+      $this->form_validation->set_rules('l_nacimiento', 'Lugar de Nacimiento', 'trim|max_length[100]');
       $this->form_validation->set_rules('direccion', 'direccion', 'trim|required|max_length[200]');
       $this->form_validation->set_rules('estado', 'estado', 'trim|required|integer');
       $this->form_validation->set_rules('municipio', 'municipio', 'trim|required|integer');

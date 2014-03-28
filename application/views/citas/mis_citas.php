@@ -15,14 +15,25 @@
 			<tbody>
 			<?php
 			foreach ($citas as $row) {
-				$cadena = "<tr>";
+        switch ($row->status) {
+    case 4: $cadena = "<tr class='danger'>";
+            break;
+    case 3: $cadena = "<tr class='success'>";
+            break;
+    case 2: $cadena = "<tr class='info'>";
+            break;
+
+    default: $cadena = "<tr class=>";
+            break;
+        }
+        
 				$cadena .= "<td>$row->turno</td><td>$row->historia</td><td>$row->paciente_nombre</td><td>$row->diagnostico</td>".
 					"<td>$row->motivo_nombre</td><td>$row->referido_nombre</td>".
 					"<td>";
-					if (is_numeric($row->turno))
+					if (is_numeric($row->turno) && $row->status != 3 && $row->status != 4)
 						$cadena .= '<a class="btn btn-xs btn-success" href="'.  base_url().'citas/atender/'.$row->id.'" title="Atender Cita"> <span class="glyphicon glyphicon-ok"> </span></a> ';
 					$cadena .= '<a class="btn btn-xs btn-info" href="'.  base_url().'pacientes/ver/'.$row->paciente.'" title="Ver datos del Paciente"> <span class="glyphicon glyphicon-info-sign"></span></a> ';
-					$cadena .= '<button type="button" class="btn btn-xs btn-danger" onclick="suspender_cita(' . $row->id . ');" title="Suspender Cita"> <span class="glyphicon glyphicon-remove"></span></button> ';
+					$cadena .= '<button type="button" class="btn btn-xs btn-info" onclick="citas2_get('.$row->id.');" title="Editar Cita"> <span class="glyphicon glyphicon-edit"></span></a> ';
 				
 				$cadena .= "</td></tr>";
 				echo $cadena;

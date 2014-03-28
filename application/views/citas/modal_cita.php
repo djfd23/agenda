@@ -27,11 +27,18 @@
             </div>
             <div class="form-group col-md-12">
               <label for="especialista">Especialista</label>
-              <select class="form-control" name="especialista" required>
+              <?php
+              if (is_numeric($usuario->especialidad))
+                echo '<input type="hidden" name="especialista" value="' . $usuario->id . '">';
+              ?>
+              <select class="form-control" name="especialista" required <?php if (is_numeric($usuario->especialidad)) echo 'disabled';?>>
                 <option value="">Especialistas</option>
                 <?php
                 foreach ($especialistas as $row) {
-                  echo '<option value="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '(' . $row->especialidad_nombre . ')</option>';
+                  if (is_numeric($usuario->especialidad) && $usuario->id == $row->id) {
+                    echo '<option value="' . $row->id . '" selected>' . $row->nombre . ' ' . $row->apellido . '(' . $row->especialidad_nombre . ')</option>';
+                  } else
+                    echo '<option value="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '(' . $row->especialidad_nombre . ')</option>';
                 }
                 ?>
               </select>

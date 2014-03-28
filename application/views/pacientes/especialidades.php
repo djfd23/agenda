@@ -1,33 +1,35 @@
 <div class="row">
   <form role="form" id="form_especialidades">
-    <input type="hidden" name="paciente" value="<?php echo $paciente->id; ?>">
-    <div class="form-group col-xs-3">
-      <select class="form-control" name="especialidad" required>
-        <option value="">Especialidad</option>
-        <?php
-        foreach ($especialidades as $row) {
-          echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
-        }
-        ?>
-      </select>
-    </div>
-    <div class="form-group col-xs-3">
-      <select class="form-control" name="status" required>
-        <option value="">Estatus</option>
-        <?php
-        foreach ($status_especialidades as $row) {
-          echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
-        }
-        ?>
-      </select>
-    </div>
-    <div class="form-group col-xs-3">
-      <input type="fecha" class="form-control" name="f_status" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" maxlength="10" required>
-    </div>
-    <div class="form-group col-xs-3">
-      <button type="submit" class="btn btn-success" data-loading-text="Guardando...">
-        <span class="glyphicon glyphicon-plus"></span> Agregar</button>					
-    </div>
+    <fieldset <?php if ($usuario->grupo_usuario == 3 && $usuario->especialidad !=1) echo 'disabled'; ?>>
+      <input type="hidden" name="paciente" value="<?php echo $paciente->id; ?>">
+      <div class="form-group col-xs-3">
+        <select class="form-control" name="especialidad" required>
+          <option value="">Especialidad</option>
+          <?php
+          foreach ($especialidades as $row) {
+            echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
+          }
+          ?>
+        </select>
+      </div>
+      <div class="form-group col-xs-3">
+        <select class="form-control" name="status" required>
+          <option value="">Estatus</option>
+          <?php
+          foreach ($status_especialidades as $row) {
+            echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
+          }
+          ?>
+        </select>
+      </div>
+      <div class="form-group col-xs-3">
+        <input type="fecha" class="form-control" name="f_status" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" maxlength="10" required>
+      </div>
+      <div class="form-group col-xs-3">
+        <button type="submit" class="btn btn-success" data-loading-text="Guardando...">
+          <span class="glyphicon glyphicon-plus"></span> Agregar</button>					
+      </div>
+    </fieldset>
   </form>
 
 

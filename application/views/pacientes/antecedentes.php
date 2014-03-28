@@ -1,6 +1,6 @@
 
 <form role="form" id="form_antecedentes" class="disabled">
-  <fieldset>
+  <fieldset <?php if ($usuario->grupo_usuario == 3 && $usuario->especialidad !=1) echo 'disabled'; ?>>
     <input type="hidden" name="paciente" value="<?php echo $paciente->id; ?>">
     <!--<div class="row">-->
     <legend>Antecedentes Perinatales</legend>

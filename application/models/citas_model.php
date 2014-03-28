@@ -8,19 +8,16 @@ class Citas_model extends CI_Model {
   }
 
   public function guardar($cita) {
-    $cita->fecha = $this->db->escape($cita->fecha);
     $cita->observaciones = $this->db->escape($cita->observaciones);
 
     //verificamos que no tenga otra cita con el mismo especialista el mismo dia
     if (!is_numeric($cita->id)) {
+      $cita->fecha = $this->db->escape($cita->fecha);
       $sql = 'select count(*) as total from citas where especialista = ' . $cita->especialista . ' and paciente = ' . $cita->paciente . ' and fecha = ' . $cita->fecha;
-    } else {
-      $sql = 'select count(*) as total from citas where especialista = ' . $cita->especialista . ' and paciente = ' . $cita->paciente . ' and fecha = ' . $cita->fecha .
-        ' and id <> ' . $cita->id;
+      $consulta = $this->db->query($sql);
+      if ($consulta->row()->total > 0)
+        return -2;
     }
-    $consulta = $this->db->query($sql);
-    if ($consulta->row()->total > 0)
-      return -2;
 
     //buscamos los datos de paciente para anexarlos a la historia
     $sql = 'select id,historia,referido from pacientes where id = ' . $cita->paciente;
@@ -31,13 +28,13 @@ class Citas_model extends CI_Model {
     //si es una cita nueva
     if (!is_numeric($cita->id)) {
       //insertamos el elemento con el id obtenido
-      $sql = "insert into citas (especialista,paciente,historia,referido,fecha,motivo,observaciones,status,fh_registro,u_registro)
-						values($cita->especialista,$cita->paciente,$historia,$referido,$cita->fecha,$cita->motivo,$cita->observaciones,1,localtimestamp," .
+      $sql = "insert into citas (especialista,paciente,historia,referido,fecha,motivo,observaciones,status,fh_registro,u_registro)" .
+        " values($cita->especialista,$cita->paciente,$historia,$referido,$cita->fecha,$cita->motivo,$cita->observaciones,1,localtimestamp," .
         $this->session->userdata('id') . ")";
     } else {
-      $sql = "update citas set fecha = $cita->fecha, especialista = $cita->especialista, motivo = $cita->motivo," .
-        "observaciones = $cita->observaciones, fh_modificacion = localtimestamp, u_modificacion = " . $this->session->userdata('id') .
-        "where id = $cita->id";
+      $sql = "update citas set motivo = $cita->motivo," .
+        " observaciones = $cita->observaciones, fh_modificacion = localtimestamp, u_modificacion = " . $this->session->userdata('id') .
+        " where id = $cita->id";
     }
     $this->db->query($sql);
     return $this->db->affected_rows();
@@ -56,7 +53,7 @@ class Citas_model extends CI_Model {
       ' status = 2,' .
       ' fh_modificacion = localtimestamp,' .
       ' u_modificacion = ' . $this->session->userdata('id') .
-      ' where id = ' . $cita;
+      ' where status = 1 and id = ' . $cita;
     $this->db->query($sql);
     return $this->db->affected_rows();
   }
@@ -136,6 +133,42 @@ class Citas_model extends CI_Model {
     if ($condicion == 1)
       $sql .= ' and fecha > ' . $fecha;
     $sql = $sql . ' order by fecha,turno,id';
+    $consulta = $this->db->query($sql);
+    return $consulta->result();
+  }
+
+  public function atencion_cita($cita) {
+
+    $sql = 'update citas set' .
+      ' fh_modificacion = localtimestamp,' .
+      ' status = ' . $cita->status .','.
+      ' u_modificacion = ' . $this->session->userdata('id') . ',';
+
+    if (($cita->status == 2) || ($cita->status == 3)) {
+      $cita->evolucion = $this->db->escape($cita->evolucion);
+      $sql = $sql . ' evolucion = ' . $cita->evolucion;
+    }
+
+    if ($cita->status == 4) {
+      $cita->observaciones = $this->db->escape($cita->observaciones);
+      $sql = $sql . ' observaciones = ' . $cita->observaciones;
+    }
+
+    $sql = $sql . ' where id = ' . $cita->id;
+
+    $this->db->query($sql);
+    return $this->db->affected_rows();
+  }
+
+  public function get_evolucion($id = FALSE) {
+    $this->db->query("SET datestyle TO postgres, dmy;");
+    if ($id === FALSE)
+      return FALSE;
+    $sql = 'select * from citas_lista where id = ' . (int) $id;
+    $consulta = $this->db->query($sql);
+    $paciente = $consulta->row()->paciente;
+
+    $sql = 'select * from citas_lista where paciente = ' . (int) $paciente . ' and fecha <= localtimestamp order by fecha desc';
     $consulta = $this->db->query($sql);
     return $consulta->result();
   }

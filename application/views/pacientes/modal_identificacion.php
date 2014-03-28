@@ -82,7 +82,7 @@
               </div>
               <div class="form-group col-md-6">
                 <label for="l_nacimiento">Lugar de Nacimiento</label>
-                <input type="text" class="form-control" name="l_nacimiento" placeholder="Lugar de Nacimiento" value="<?php echo $paciente->l_nacimiento; ?>" maxlength="100" required>
+                <input type="text" class="form-control" name="l_nacimiento" placeholder="Lugar de Nacimiento" value="<?php echo $paciente->l_nacimiento; ?>" maxlength="100">
               </div>
             </div>
           </fieldset>

@@ -32,6 +32,7 @@
         </ul>
         <ul class="nav navbar-nav navbar-right">
           <?php if ($usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2) { ?>
+            <li <?php if ($menu === 'estadisticas') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'estadisticas/main'; ?>">Estadisticas</a></li>
             <li class="dropdown <?php if ($menu === 'administrar') echo ' active'; ?>">
               <a href="#" class="dropdown-toggle" data-toggle="dropdown">Administrar <b class="caret"></b></a>
               <ul class="dropdown-menu">
