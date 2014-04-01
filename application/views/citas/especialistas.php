@@ -1,4 +1,5 @@
 <div class="container-fluid">
+  <input type="hidden" name="_fecha" value="<?php echo date('d-m-Y');?>">
   <div class="row">
 
     <div class="col-sm-3 col-md-2 sidebar" id="especialista">
@@ -56,9 +57,8 @@ $(document).ready(function(){
     $('#especialista li').removeClass('active');
     $(this).parent('li').addClass('active');
     $('#titulo_citas').html('Citas de '+$(this).text());
-    citas_especialista($(this).attr('href'), <?php echo date('d-m-Y');?>);
+    citas_especialista($(this).attr('href'));
     var especialista = $(this).attr('href');
-    var fecha = <?php echo date('d-m-Y');?>;
   });
 });
 </script>

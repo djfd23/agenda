@@ -88,10 +88,10 @@
         <?php
         if($usuario->grupo_usuario != 3){
         echo '<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#editar_identificacion">'.
-          '<span class="glyphicon glyphicon-edit"></span> Editar Paciente</button>';
+          '<span class="glyphicon glyphicon-edit"></span> Editar Paciente</button> ';
         }
         if ($usuario->especialidad == 1 && !is_numeric($paciente->historia)){
-          echo '<a href="'.  base_url().'pacientes/asignar_historia/'.$paciente->id.'" class="btn btn-info"><span class="glyphicon glyphicon-ok"></span> Asignar Historia</a>';
+          echo ' <a href="'.  base_url().'pacientes/asignar_historia/'.$paciente->id.'" class="btn btn-info"><span class="glyphicon glyphicon-ok"></span> Asignar Historia</a>';
         } ?>
       </div>
 

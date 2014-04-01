@@ -106,7 +106,7 @@ function citas_paciente_actualizar(condicion) {
       $(t_cita_pac + 'tbody').html('');
       for (var i = 0; i < datos.length; i++)
       {
-        cadena = '<tr>';
+        cadena = '<tr>';        
         cadena += '<td>' + datos[i].fecha + '</td>';
         if (datos[i].turno === null)
           cadena += '<td></td>';
@@ -121,7 +121,8 @@ function citas_paciente_actualizar(condicion) {
         cadena += '<td> ';
         if (condicion === 0 && datos[i].turno === null && (grupo_usuario === 1 || grupo_usuario === 2 || grupo_usuario === 4))
           cadena += '<button type="button" class="btn btn-xs btn-success" onclick="citas_asignar_turno(' + datos[i].id + ');"><span class="glyphicon glyphicon-tag"></span></button>';
-        cadena += ' <button type="button" class="btn btn-xs btn-info" onclick="citas_get(' + datos[i].id + ');"><span class="glyphicon glyphicon-edit"></span></button>';
+        if (condicion !== -1)
+          cadena += ' <button type="button" class="btn btn-xs btn-info" onclick="citas_get(' + datos[i].id + ');"><span class="glyphicon glyphicon-edit"></span></button>';
         if (condicion !== -1 && datos[i].turno === null)
         cadena += ' <button type="button" class="btn btn-xs btn-danger" onclick="citas_eliminar(' + datos[i].id + ');"><span class="glyphicon glyphicon-minus-sign"></span></button>';
         cadena += '</td>';

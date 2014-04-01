@@ -2,10 +2,10 @@ var f_cita = '#form_cita ';
 var m_cita = '#citaModal ';
 var t_cita_esp = '#tabla_citas_especialista ';
 
-function citas_especialista(especialista1, fecha1) {
+function citas_especialista(especialista1) {
   especialista = especialista1;
-  fecha = fecha1;
-  if (especialista1 === '' || fecha1 === '') {
+  fecha = $('[name=_fecha]').val();
+  if (especialista1 === '' || fecha === '') {
     $(t_cita_esp + 'tbody').html('');
     return false;
   }
@@ -41,7 +41,8 @@ function citas_especialista(especialista1, fecha1) {
         if (datos[i].turno === null)
           cadena += '<button type="button" class="btn btn-xs btn-success" onclick="citas2_asignar_turno(' + datos[i].id + ');"><span class="glyphicon glyphicon-tag"></span></button>';
         cadena += ' <button type="button" class="btn btn-xs btn-info" onclick="citas2_get(' + datos[i].id + ');"><span class="glyphicon glyphicon-edit"></span></button>';
-        cadena += ' <button type="button" class="btn btn-xs btn-danger" onclick="citas2_eliminar(' + datos[i].id + ');"><span class="glyphicon glyphicon-minus-sign"></span></button>';
+        if (datos[i].turno === null)
+          cadena += ' <button type="button" class="btn btn-xs btn-danger" onclick="citas2_eliminar(' + datos[i].id + ');"><span class="glyphicon glyphicon-minus-sign"></span></button>';
         cadena += '</td>';
         cadena += '</tr>';
         $(t_cita_esp + 'tbody').append(cadena);

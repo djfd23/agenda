@@ -12,7 +12,7 @@
           echo '<div class="panel panel-default">'
           . '<div class="panel-heading"><h4 class="panel-title">'
           . '<a data-toggle="collapse" data-parent="#accordion" href="#collapse' . $i . '" style="color: #dd4814">'
-          . $row->especialista_nombre . ' (' . $row->especialidad_nombre . ') <small>' . $row->fecha .' '.$row->status_nombre. '</small>'
+          . $row->especialista_nombre . ' (' . $row->especialidad_nombre . ') <small>' . $row->fecha .' ('.$row->motivo_nombre.') '.$row->status_nombre. '</small>'
           . '</a></h4></div><div id="collapse' . $i . '" class="panel-collapse collapse">'
           . '<div class="panel-body"><strong>Observaciones:</strong> ' . $row->observaciones . '<br><strong>Evolución:</strong> ' . $row->evolucion . '</div></div></div>';
         }
@@ -55,7 +55,7 @@
   $("textarea").jqte();
   var f_atencion = '#form_atender';
   
-  function guardar_consulta() {
+  function guardar_consulta(i) {
   var post = $(f_atencion).serialize();
   var enlace = base_url + "citas/atencion_cita";
   $.ajax({
@@ -70,6 +70,8 @@
         return false;
       } else {
         $('.main').append(alerta('alert-info', '<strong>Evolución guardada exitosamente.</strong>'));
+        if(i == 1)
+          parent.location = base_url + 'citas';
       }
     },
     error: function() {
@@ -79,10 +81,10 @@
 }
 
   $('#_guardar').click(function(){
-    guardar_consulta();
+    guardar_consulta(0);
   });
   $('#_finalizar').click(function(){
     $(f_atencion+' [name=status]').val('3');
-    guardar_consulta();
+    guardar_consulta(1);
   });
 </script>

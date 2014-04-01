@@ -32,9 +32,10 @@
             if (!is_numeric($row->turno) && ($usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2 || $usuario->grupo_usuario == 4)) {
               echo' <button type="button" class="btn btn-xs btn-success" onclick="citas_asignar_turno(' . $row->id . ');"><span class="glyphicon glyphicon-tag"></span></button>';
             }
-            echo ' <button type="button" class="btn btn-xs btn-info" onclick="citas_get(' . $row->id . ');"><span class="glyphicon glyphicon-edit"></span></button>' .
-            ' <button type="button" class="btn btn-xs btn-danger" onclick="citas_eliminar(' . $row->id . ');"><span class="glyphicon glyphicon-minus-sign"></span></button>' .
-            '</td>' .
+            echo ' <button type="button" class="btn btn-xs btn-info" onclick="citas_get(' . $row->id . ');"><span class="glyphicon glyphicon-edit"></span></button>' ;
+            if(!is_numeric($row->turno))
+              echo ' <button type="button" class="btn btn-xs btn-danger" onclick="citas_eliminar(' . $row->id . ');"><span class="glyphicon glyphicon-minus-sign"></span></button>';
+            echo '</td>' .
             '</tr>';
           }
           ?>
