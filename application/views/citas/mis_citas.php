@@ -10,8 +10,8 @@
 		<table class="table table-hover table-bordered table-condensed" id="tabla_mis_citas">
 			<thead>
 				<tr class="active">
-					<th class="col-xs-1">Turno</th><th class="col-xs-1">Hist</th><th class="col-xs-3">Paciente</th><th class="col-xs-3">Diagnostico</th>
-					<th class="col-xs-1">Motivo</th><th class="col-xs-2">Referido</th><th class="col-xs-1">Opciones</th>
+					<th>Turno</th><th>Hist</th><th>Paciente</th><th>Diagnostico</th>
+					<th>Motivo</th><th>Observaciones</th><th>Opciones</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -29,8 +29,10 @@
             break;
         }
         
-				$cadena .= "<td>$row->turno</td><td>$row->historia</td><td>$row->paciente_nombre</td><td>$row->diagnostico</td>".
-					"<td>$row->motivo_nombre</td><td>$row->referido_nombre</td>".
+				$cadena .= "<td>$row->turno</td><td>$row->historia</td>";
+        $cadena .= $row->referido == 0 ? "<td>$row->paciente_nombre</td>" : "<td>$row->paciente_nombre ($row->referido_nombre)</td>";
+        $cadena .= "<td>$row->diagnostico</td>".
+					"<td>$row->motivo_nombre</td><td>$row->observaciones</td>".
 					"<td>";
 					if (is_numeric($row->turno) && $row->status != 4)
 						$cadena .= '<a class="btn btn-xs btn-success" href="'.  base_url().'citas/atender/'.$row->id.'" title="Atender Paciente"> <span class="glyphicon glyphicon-ok"> </span></a> ';

@@ -16,6 +16,7 @@
         <li><a href="#especialidades_tab">Especialidades</a></li>
         <li><a href="#diagnosticos_tab">Diagnosticos</a></li>
         <li><a href="#antecedentes_tab">Antecedentes</a></li>
+        <li><a href="#historial_tab">Historial</a></li>
       <?php } ?>
       <li><a href="#citas">Citas</a></li>
     </ul>
@@ -27,6 +28,7 @@
         <div class="tab-pane well" id="especialidades_tab"><?php echo $especialidades_tab; ?></div>
         <div class="tab-pane well" id="diagnosticos_tab"><?php echo $diagnosticos_tab; ?></div>
         <div class="tab-pane well" id="antecedentes_tab"><?php echo $antecedentes_tab; ?></div>
+        <div class="tab-pane well" id="historial_tab"><?php echo $historial_tab; ?></div>
       <?php } ?>
       <div class="tab-pane well" id="citas"><?php echo $tabla_citas; ?></div>
     </div>

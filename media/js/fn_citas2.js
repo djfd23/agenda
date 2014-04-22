@@ -31,13 +31,17 @@ function actualizarCitas() {
           cadena += '<td>' + datos[i].historia + '</td>';
         else
           cadena += '<td></td>';
-        cadena += '<td>' + datos[i].paciente_nombre + '</td>';
+        
+        if (datos[i].referido == 0)
+          cadena += '<td>' + datos[i].paciente_nombre + '</td>';
+        else
+          cadena += '<td>' + datos[i].paciente_nombre +' ('+ datos[i].referido_nombre+ ')</td>';
         if (datos[i].diagnostico !== null)
           cadena += '<td>' + datos[i].diagnostico + '</td>';
         else
           cadena += '<td></td>';
         cadena += '<td>' + datos[i].motivo_nombre + '</td>';
-        cadena += '<td>' + datos[i].referido_nombre + '</td>';
+        cadena += '<td>' + datos[i].observaciones + '</td>';
         cadena += '<td>';
         if (datos[i].turno !== null)
           cadena += '<a class="btn btn-xs btn-success" href="'+base_url+'citas/atender/' + datos[i].id + '" title="Atender Paciente"><span class="glyphicon glyphicon-ok"></span></a> ';

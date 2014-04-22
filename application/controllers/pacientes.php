@@ -125,6 +125,8 @@ class Pacientes extends CI_Controller {
     $data['representantes_tab'] = $this->load->view('pacientes/representantes', $data, TRUE);
     $data['antecedentes'] = $this->pacientes_model->get_antecedentes($id);
     $data['antecedentes_tab'] = $this->load->view('pacientes/antecedentes', $data, TRUE);
+    $data["historial_evolucion"] = $this->citas_model->get_historial_evolucion($id);
+    $data['historial_tab'] = $this->load->view('pacientes/historial_evolucion', $data, TRUE);
     $data['modal_representante'] = $this->load->view('pacientes/modal_representante', $data, TRUE);
     $data['modal_hermanos'] = $this->load->view('pacientes/modal_hermanos', $data, TRUE);
 

@@ -191,4 +191,11 @@ class Citas_model extends CI_Model {
     return $consulta->result();
   }
 
+  public function get_historial_evolucion($id = FALSE) {
+    $this->db->query("SET datestyle TO postgres, dmy;");
+    $sql = 'select * from citas_lista where paciente = ' . (int) $id . ' and fecha <= localtimestamp order by fecha desc';
+    $consulta = $this->db->query($sql);
+    return $consulta->result();
+  }
+
 }
