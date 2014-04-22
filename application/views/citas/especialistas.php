@@ -1,19 +1,21 @@
 <div class="container-fluid">
-  <input type="hidden" name="_fecha" value="<?php echo date('d-m-Y');?>">
   <div class="row">
 
     <div class="col-sm-3 col-md-2 sidebar" id="especialista">
+      <input type="text" class="form-control" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" name="_fecha" value="<?php echo date('d-m-Y'); ?>">
+      <input type="hidden" name="_hoy" value="<?php echo date('d-m-Y'); ?>">
+      <input type="hidden" name="_especialista" value="">
       <ul class="nav nav-sidebar">
         <?php
         foreach ($especialistas_dia as $row) {
-          echo '<li><a href="'.$row->id.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         echo '<hr>';
         foreach ($especialistas_tarde as $row) {
-          echo '<li><a href="'.$row->id.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         foreach ($especialistas_completo as $row) {
-          echo '<li><a href="'.$row->id.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         ?>
       </ul>
@@ -25,8 +27,8 @@
         <table class="table table-hover table-bordered table-condensed" id="tabla_citas_especialista">
           <thead>
             <tr class="active">
-              <th class="col-xs-1">Turno</th><th class="col-xs-1">Hist</th><th class="col-xs-3">Paciente</th><th class="col-xs-2">Motivo</th>
-              <th class="col-xs-2">Referido</th><th class="col-xs-1">Estatus</th><th class="col-xs-1">Opciones</th>
+              <th>Nº</th><th>Turno</th><th>Hist</th><th>Paciente</th><th>Motivo</th>
+              <th>Observaciones</th><th>Estatus</th><th>Opciones</th>
             </tr>
           </thead>
           <tbody>
@@ -51,14 +53,17 @@
 <script src="<?php echo base_url(); ?>media/js/fn_citas.js"></script>
 
 <script type="text/javascript">
-$(document).ready(function(){
-  $('#especialista a').click(function(e){
-    e.preventDefault();
-    $('#especialista li').removeClass('active');
-    $(this).parent('li').addClass('active');
-    $('#titulo_citas').html('Citas de '+$(this).text());
-    citas_especialista($(this).attr('href'));
-    var especialista = $(this).attr('href');
+  $(document).ready(function() {
+    $('#especialista a').click(function(e) {
+      e.preventDefault();
+      $('#especialista li').removeClass('active');
+      $(this).parent('li').addClass('active');
+      var msj = ' del día ' + $('[name=_fecha]').val();
+      if ($('[name=_fecha]').val() === $('[name=_hoy]').val())
+        msj = ' del día de hoy';
+      $('#titulo_citas').html('Citas de ' + $(this).text() + msj);
+      $('[name=_especialista]').val($(this).attr('href'));
+      citas_especialista();
+    });
   });
-});
 </script>

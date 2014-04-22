@@ -29,10 +29,10 @@ class Citas_model extends CI_Model {
     if (!is_numeric($cita->id)) {
       //insertamos el elemento con el id obtenido
       $sql = "insert into citas (especialista,paciente,historia,referido,fecha,motivo,observaciones,status,fh_registro,u_registro)" .
-        " values($cita->especialista,$cita->paciente,$historia,$referido,$cita->fecha,$cita->motivo,$cita->observaciones,1,localtimestamp," .
+        " values($cita->especialista,$cita->paciente,$historia,$referido,$cita->fecha,$cita->motivo,$cita->observaciones,$cita->status,localtimestamp," .
         $this->session->userdata('id') . ")";
     } else {
-      $sql = "update citas set motivo = $cita->motivo," .
+      $sql = "update citas set motivo = $cita->motivo, status = $cita->status," .
         " observaciones = $cita->observaciones, fh_modificacion = localtimestamp, u_modificacion = " . $this->session->userdata('id') .
         " where id = $cita->id";
     }
@@ -114,8 +114,26 @@ class Citas_model extends CI_Model {
     $fecha = !strtotime($fecha) ? $this->db->escape(date('d-m-Y')) : $this->db->escape($fecha);
     //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
     $sql = 'select * from citas_lista3';
-    $sql = $sql . ' where especialista = ' . $especialista . ' and fecha = ' . $fecha;
+    if ($especialista == 15 or $especialista == 16)
+      $sql = $sql . ' where (especialista = 15 or especialista =16) and fecha = ' . $fecha;
+    else
+      $sql = $sql . ' where especialista = ' . $especialista . ' and fecha = ' . $fecha;
     $sql = $sql . ' order by turno,historia,id';
+    $consulta = $this->db->query($sql);
+    return $consulta->result();
+  }
+
+  public function calendario_especialistas($especialista = FALSE, $start = FALSE ,$end = FALSE) {
+    $this->db->query("SET datestyle TO postgres, dmy;");
+    $start = $this->db->escape(date('d-m-Y',$start/1000));
+    $end = $this->db->escape(date('d-m-Y',$end/1000));
+    //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
+    $sql = 'select id,paciente,historia,paciente_nombre,fecha,status_nombre,motivo,motivo_nombre,referido_nombre,telefonos,diagnostico from citas_lista3';
+    if ($especialista == 15 or $especialista == 16)
+      $sql = $sql . ' where (especialista = 15 or especialista =16) and fecha >= ' . $start. ' and fecha <= '. $end;
+    else
+      $sql = $sql . ' where especialista = ' . $especialista . ' and fecha >= ' . $start. ' and fecha <= '. $end;
+    $sql = $sql . ' order by historia,id';
     $consulta = $this->db->query($sql);
     return $consulta->result();
   }

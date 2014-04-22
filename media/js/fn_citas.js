@@ -2,10 +2,15 @@ var f_cita = '#form_cita ';
 var m_cita = '#citaModal ';
 var t_cita_esp = '#tabla_citas_especialista ';
 
-function citas_especialista(especialista1) {
-  especialista = especialista1;
+function process(date){
+   var parts = date.split("-");
+   return new Date(parts[2], parts[1] - 1, parts[0]);
+}
+
+function citas_especialista() {
+  especialista = $('[name=_especialista]').val();
   fecha = $('[name=_fecha]').val();
-  if (especialista1 === '' || fecha === '') {
+  if (especialista === '' || fecha === '') {
     $(t_cita_esp + 'tbody').html('');
     return false;
   }
@@ -20,8 +25,10 @@ function citas_especialista(especialista1) {
     type: "POST",
     success: function(datos) {
       $(t_cita_esp + 'tbody').html('');
+      var j = 1;
       for (var i = 0; i < datos.length; i++) {
         cadena = '<tr>';
+        cadena += '<td>'+ j++ +'</td>';
         if (datos[i].turno !== null)
           cadena += '<td>' + datos[i].turno + '</td>';
         else
@@ -30,19 +37,24 @@ function citas_especialista(especialista1) {
           cadena += '<td>' + datos[i].historia + '</td>';
         else
           cadena += '<td></td>';
-        cadena += '<td>' + datos[i].paciente_nombre + '</td>' +
-                '<td>' + datos[i].motivo_nombre + '</td>';
-        cadena += '<td>' + datos[i].referido_nombre + '</td>';
+        if (datos[i].referido == 0)
+          cadena += '<td>' + datos[i].paciente_nombre + '</td>';
+        else
+          cadena += '<td>' + datos[i].paciente_nombre +' ('+ datos[i].referido_nombre+')'+ '</td>';
+        cadena += '<td>' + datos[i].motivo_nombre + '</td>';
+        cadena += '<td>' + datos[i].observaciones + '</td>';
         if (datos[i].turno !== null && datos[i].status == 1)
           cadena += '<td>En Espera</td>';
         else
           cadena += '<td>' + datos[i].status_nombre + '</td>';
         cadena += '<td>';
-        if (datos[i].turno === null)
+        if (datos[i].turno === null && $('[name=_fecha]').val() == $('[name=_hoy]').val())
           cadena += '<button type="button" class="btn btn-xs btn-success" onclick="citas2_asignar_turno(' + datos[i].id + ');"><span class="glyphicon glyphicon-tag"></span></button>';
-        cadena += ' <button type="button" class="btn btn-xs btn-info" onclick="citas2_get(' + datos[i].id + ');"><span class="glyphicon glyphicon-edit"></span></button>';
-        if (datos[i].turno === null)
+        if (process($('[name=_fecha]').val()) >= process($('[name=_hoy]').val()) )
+          cadena += ' <button type="button" class="btn btn-xs btn-info" onclick="citas2_get(' + datos[i].id + ');"><span class="glyphicon glyphicon-edit"></span></button>';
+        if (datos[i].turno === null && process($('[name=_fecha]').val()) >= process($('[name=_hoy]').val()) ){
           cadena += ' <button type="button" class="btn btn-xs btn-danger" onclick="citas2_eliminar(' + datos[i].id + ');"><span class="glyphicon glyphicon-minus-sign"></span></button>';
+        }
         cadena += '</td>';
         cadena += '</tr>';
         $(t_cita_esp + 'tbody').append(cadena);
@@ -181,8 +193,10 @@ function citas2_get(id) {
       $(f_cita + '[name=especialista]').val(datos.especialista);
       $(f_cita + '[name=especialista]').attr('disabled','disabled');
       $(f_cita + '[name=motivo]').val(datos.motivo);
+      $(f_cita + '[name=status]').val(datos.status);
       $(f_cita + '[name=turno]').val(datos.turno);
       $(f_cita + '[name=observaciones]').val(datos.observaciones);
+      
     },
     error: function() {
       $('#tabla').append(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
@@ -196,23 +210,36 @@ $(document).ready(function() {
     e.preventDefault();
     cita2_guardar();
   });
+
+  $(f_cita+'[name=_suspender]').click(function(e) {
+    e.preventDefault();
+    $(f_cita+'[name=status]').val('4');
+    cita2_guardar();
+  });
   
   $(m_cita).on('hidden.bs.modal', function() {
     $(m_cita+'.alert').remove();
     $(f_cita).get(0).reset();
     $(f_cita+'[name=id]').val('');
+    $(f_cita+'[name=status]').val('');
     $(f_cita+'[name=paciente]').val('');
     $(f_cita + '[name=fecha]').removeAttr('disabled');
     $(f_cita + '[name=especialista]').removeAttr('disabled');
   });
 
+  $(f_cita+'[name=fecha]').mask('99-99-9999');
   $(f_cita+'[name=fecha]').datetimepicker({
     pickTime: false,
     language: 'es'
   });
 
-  $(f_cita+'[name=fecha]').mask('99-99-9999');
-  
+  $('[name=_fecha]').mask('99-99-9999');
+  $('[name=_fecha]').datetimepicker({
+    pickTime: false,
+    language: 'es'
+  });
+
+
   $('#myTab a').click(function(e) {
     e.preventDefault();
     $(this).tab('show');

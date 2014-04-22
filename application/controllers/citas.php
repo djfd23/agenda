@@ -102,6 +102,7 @@ class Citas extends CI_Controller {
     $this->form_validation->set_rules('fecha', 'fecha', 'trim|max_length[12]');
     $this->form_validation->set_rules('especialista', 'especialista', 'trim|integer');
     $this->form_validation->set_rules('motivo', 'motivo', 'trim|required|integer');
+    $this->form_validation->set_rules('status', 'status', 'trim|integer');
     $this->form_validation->set_rules('observaciones', 'observaciones', 'trim|max_length[255]');
     if ($this->form_validation->run()) {
       echo $this->citas_model->guardar((object) $this->input->post());
@@ -131,14 +132,14 @@ class Citas extends CI_Controller {
   public function atender($id) {
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'atender';
-    
+
     $this->citas_model->atender_cita($id);
     $data["info_cita"] = $this->citas_model->get_info($id);
     $data["lista_citas"] = $this->citas_model->get_evolucion($id);
 
     $this->load->view('templates/cabecera');
     $this->load->view('templates/menu', $data);
-    $this->load->view('consulta/consulta',$data);
+    $this->load->view('consulta/consulta', $data);
     $this->load->view('templates/pie');
   }
 
@@ -152,6 +153,44 @@ class Citas extends CI_Controller {
       echo $this->citas_model->atencion_cita((Object) $this->input->post());
     } else
       echo '-1';
+  }
+
+  public function cal_esp($especialista) {
+    $lista = $this->citas_model->calendario_especialistas($especialista,  $this->input->get('from'),$this->input->get('to'));
+    $out = array();
+    foreach ($lista as $row) {
+      $out[] = array(
+        'id' => $row->id,
+        'title' => $row->paciente_nombre.' ('.$row->historia.') '.$row->motivo_nombre. '. -'.$row->diagnostico,
+        'url' => '#',
+        'class' => $row->motivo == 2 ? 'event-info' : 'event-warning',
+        'start' => strtotime($row->fecha) . '000',
+        'end' => strtotime($row->fecha) . '000'
+      );
+    }
+    echo json_encode(array('success' => 1, 'result' => $out));
+//$this->load->view('pagina/events_json', $data);
+  }
+
+  public function calendario() {
+    $data['usuario'] = (object) $this->session->all_userdata();
+    $data["menu"] = 'calendario';
+    $this->load->view('templates/cabecera');
+    $this->load->view('templates/menu', $data);
+    // aqui va vista de eventos
+    $this->load->view('citas/calendario');
+  }
+
+  public function calendario2() {
+    $data['usuario'] = (object) $this->session->all_userdata();
+    $data["menu"] = 'calendario';
+    $this->load->view('templates/cabecera');
+    $this->load->view('templates/menu', $data);
+    // aqui va vista de eventos
+    $data["especialistas_dia"] = $this->usuarios_model->get_especialistas(1);
+    $data["especialistas_tarde"] = $this->usuarios_model->get_especialistas(2);
+    $data["especialistas_completo"] = $this->usuarios_model->get_especialistas(3);
+    $this->load->view('citas/calendario_esp',$data);
   }
   
 }

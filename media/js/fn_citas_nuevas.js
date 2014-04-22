@@ -156,11 +156,13 @@ function citas_get(id) {
       $(f_cita + '[name=especialista]').val(datos.especialista);
       $(f_cita + '[name=especialista]').attr('disabled','disabled');
       $(f_cita + '[name=motivo]').val(datos.motivo);
+      $(f_cita + '[name=status]').val(datos.status);
       $(f_cita + '[name=turno]').val(datos.turno);
       $(f_cita + '[name=observaciones]').val(datos.observaciones);
       $('#formulario').attr('class', 'form-group col-md-12');
       $('#tabla').attr('class', 'form-group hide');
       $(m_cita+'.modal-dialog').attr('style', '');
+      $(f_cita + '.modal-footer').append('<button type="button" class="btn btn-danger pull-left" name="_suspender">Suspender</button>');
     },
     error: function() {
       $(t_cita_pac).before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
@@ -284,6 +286,12 @@ $(document).ready(function() {
     e.preventDefault();
     cita_guardar();
   });
+  
+  $(f_cita+'[name=_suspender]').click(function(e) {
+    e.preventDefault();
+    $(f_cita+'[name=status]').val('4');
+    cita2_guardar();
+  });
 
   $('#l0 a').click(function(e) {
     e.preventDefault();
@@ -325,8 +333,10 @@ $(document).ready(function() {
     $(m_cita+'.modal-dialog').attr('style', 'width: 90% !important;');
     $(f_cita).get(0).reset();
     $(f_cita+'[name=id]').val('');
+    $(f_cita+'[name=status]').val('1');
     $(f_cita + '[name=fecha]').removeAttr('disabled');
     $(f_cita + '[name=especialista]').removeAttr('disabled');
+    $(f_cita + '[name=_suspender]').remove();
     $(t_cita_esp+'tbody').html('');
   });
 

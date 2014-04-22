@@ -49,7 +49,7 @@ function actualizar(i)
 					cadena+= '<td>'+datos.datos[i].telefono1+'</td>';
 				else
 					cadena+='<td>'+ datos.datos[i].telefono  +'</td>';
-				if(datos.datos[i].referido_nombre === null)
+				if(datos.datos[i].referido_nombre === 'No Aplica')
 					cadena+= '<td></td>';
 				else
 					cadena+='<td>'+ datos.datos[i].referido_nombre +'</td>';

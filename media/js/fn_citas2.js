@@ -41,7 +41,7 @@ function actualizarCitas() {
         cadena += '<td>';
         if (datos[i].turno !== null)
           cadena += '<a class="btn btn-xs btn-success" href="'+base_url+'citas/atender/' + datos[i].id + '" title="Atender Paciente"><span class="glyphicon glyphicon-ok"></span></a> ';
-        cadena += '<a class="btn btn-xs btn-info" href="'+base_url+'pacientes/ver/' + datos[i].id + '" title="Ver datos del Paciente"><span class="glyphicon glyphicon-info-sign"></span></a> ';
+        cadena += '<a class="btn btn-xs btn-info" href="'+base_url+'pacientes/ver/' + datos[i].paciente + '" title="Ver datos del Paciente"><span class="glyphicon glyphicon-info-sign"></span></a> ';
         cadena += '</td>';
         cadena += '</tr>';
         $(t_citas + 'tbody').append(cadena);

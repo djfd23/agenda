@@ -24,6 +24,7 @@
               <input type="text" class="form-control" name="fecha" placeholder="dd-mm-aaaa" data-format="DD-MM-YYYY" required>
               <input type="hidden" name="paciente" value="<?php if (isset($paciente->id)) echo $paciente->id; ?>">
               <input type="hidden" name="id" value="">
+              <input type="hidden" name="status" value="1">
             </div>
             <div class="form-group col-md-12">
               <label for="especialista">Especialista</label>
@@ -31,7 +32,7 @@
               if (is_numeric($usuario->especialidad))
                 echo '<input type="hidden" name="especialista" value="' . $usuario->id . '">';
               ?>
-              <select class="form-control" name="especialista" required <?php if (is_numeric($usuario->especialidad)) echo 'disabled';?>>
+              <select class="form-control" name="especialista" required <?php if (is_numeric($usuario->especialidad)) echo 'disabled'; ?>>
                 <option value="">Especialistas</option>
                 <?php
                 foreach ($especialistas as $row) {
@@ -77,6 +78,11 @@
         </div>
     </div>
     <div class="modal-footer">
+      <?php
+      if ($v_pacientes == 0)
+        echo '<button type="button" class="btn btn-danger pull-left" name="_suspender">Suspender</button>';
+      ?>
+
       <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
       <button type="submit" class="btn btn-success" data-loading-text="Guardando...">
         <span class="glyphicon glyphicon-save"></span> Guadar Cita</button>

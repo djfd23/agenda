@@ -89,6 +89,8 @@ $route['citas/agregar'] = "citas/agregar";
 $route['citas/editar'] = "citas/editar";
 $route['citas/eliminar'] = "citas/eliminar";
 $route['citas/filtrar/(:any)'] = "citas/filtrar/$1";
+$route['citas/cal_esp/(:any)'] = "citas/cal_esp/$1";
+$route['citas/calendario'] = "citas/calendario";
 $route['citas'] = "citas/index";
 
 

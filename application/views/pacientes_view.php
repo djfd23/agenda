@@ -36,7 +36,7 @@
               <td><?php echo $row->nombre . ' ' . $row->apellido; ?></td>
               <td><?php echo $row->f_nacimiento; ?></td>
               <td><?php echo $row->telefono; ?></td>
-              <td><?php echo $row->referido_nombre; ?></td>
+              <td><?php echo $row->referido_nombre === 'No Aplica' ? '' : $row->referido_nombre; ?></td>
               <td><?php echo $row->status_nombre; ?></td>
             </tr>
           <?php } ?>

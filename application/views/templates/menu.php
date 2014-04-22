@@ -18,15 +18,19 @@
       <!-- Collect the nav links, forms, and other content for toggling -->
       <div class="collapse navbar-collapse">
         <ul class="nav navbar-nav">
-          <?php if ($usuario->grupo_usuario != 3) { ?>
             <li <?php if ($menu === 'pacientes') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'pacientes'; ?>">Pacientes</a></li>
+          <?php if ($usuario->grupo_usuario != 3) { ?>
             <li <?php if ($menu === 'especialistas') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'citas/especialistas'; ?>"> Citas por Especialistas</a></li>
+            <li <?php if ($menu === 'calendario') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'citas/calendario2'; ?>"> Calendario</a></li>
             <?php
           }
           if (is_numeric($this->session->userdata('especialidad'))) {
             echo '<li';
             echo $menu === 'mis_citas' ? ' class="active"' : '';
             echo '><a href="' . base_url() . 'citas">Citas del día</a></li>';
+            echo '<li';
+            echo $menu === 'calendario' ? ' class="active"' : '';
+            echo '><a href="' . base_url() . 'citas/calendario">Calendario</a></li>';
           }
           ?>
         </ul>
