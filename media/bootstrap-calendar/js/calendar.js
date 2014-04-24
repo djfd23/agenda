@@ -561,6 +561,51 @@ if(!String.prototype.formatNum) {
 		t.cal = this;
 		return self.options.templates['week-days'](t);
 	}
+  
+	Calendar.prototype._week2 = function(event) {
+		this._loadTemplate('week-days');
+
+		var t = {};
+		var start = parseInt(this.options.position.start.getTime());
+		var end = parseInt(this.options.position.end.getTime());
+		var events1 = [];
+		var events2 = [];
+		var events3 = [];
+		var events4 = [];
+		var events5 = [];
+		var self = this;
+		var first_day = getExtentedOption(this, 'first_day');
+
+		$.each(this.getEventsBetween(start, end), function(k, event) {
+			event.start_day = new Date(parseInt(event.start)).getDay();
+			if(first_day == 1) {
+				event.start_day = (event.start_day + 6) % 7;
+			}
+			event.days = 1;
+      if (event.start_day == 1){
+			events1.push(event);
+      }
+      if (event.start_day == 2){
+			events2.push(event);
+      }
+      if (event.start_day == 3){
+			events3.push(event);
+      }
+      if (event.start_day == 4){
+			events4.push(event);
+      }
+      if (event.start_day == 0){
+			events5.push(event);
+      }
+		});
+		t.events1 = events1;
+		t.events2 = events2;
+		t.events3 = events3;
+		t.events4 = events4;
+		t.events5 = events5;
+		t.cal = this;
+		return self.options.templates['week-days'](t);
+	}
 
 	Calendar.prototype._month = function(month) {
 		this._loadTemplate('year-month');

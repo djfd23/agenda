@@ -32,6 +32,10 @@
 .cal-row-fluid .controls-row [class*="cal-cell"] + [class*="cal-cell"] {
   margin-left: 0%;
 }
+.cal-row-fluid .cal-cell1_5 {
+  width: 20%;
+  *width: 19.94669509594883%;
+}
 .cal-row-fluid .cal-cell7 {
   width: 100%;
   *width: 99.94669509594883%;
@@ -69,38 +73,38 @@
 .cal-week-box .cal-offset6,
 .cal-row-fluid .cal-offset6,
 .cal-row-fluid .cal-offset6:first-child {
-  margin-left: 85.71428571428571%;
-  *margin-left: 85.60767590618336%;
+  margin-left: 80%;
+  *margin-left: 79.60767590618336%;
 }
 .cal-week-box .cal-offset5,
 .cal-row-fluid .cal-offset5,
 .cal-row-fluid .cal-offset5:first-child {
-  margin-left: 71.42857142857142%;
-  *margin-left: 71.32196162046907%;
+  margin-left: 100%;
+  *margin-left: 100%;
 }
 .cal-week-box .cal-offset4,
 .cal-row-fluid .cal-offset4,
 .cal-row-fluid .cal-offset4:first-child {
-  margin-left: 57.14285714285714%;
-  *margin-left: 57.03624733475479%;
+  margin-left: 80%;
+  *margin-left: 80%;
 }
 .cal-week-box .cal-offset3,
 .cal-row-fluid .cal-offset3,
 .cal-row-fluid .cal-offset3:first-child {
-  margin-left: 42.857142857142854%;
-  *margin-left: 42.750533049040506%;
+  margin-left: 60%;
+  *margin-left: 60%;
 }
 .cal-week-box .cal-offset2,
 .cal-row-fluid .cal-offset2,
 .cal-row-fluid .cal-offset2:first-child {
-  margin-left: 28.57142857142857%;
-  *margin-left: 28.46481876332622%;
+  margin-left: 40%;
+  *margin-left: 40%;
 }
 .cal-week-box .cal-offset1,
 .cal-row-fluid .cal-offset1,
 .cal-row-fluid .cal-offset1:first-child {
-  margin-left: 14.285714285714285%;
-  *margin-left: 14.17910447761194%;
+  margin-left: 20%;
+  *margin-left: 20%;
 }
 .cal-row-fluid .cal-cell1 {
   width: 14.285714285714285%;
@@ -207,10 +211,10 @@
   position: relative;
 }
 .cal-week-box [data-event-class] {
-  white-space: nowrap;
-  height: 30px;
+/*  white-space: nowrap;*/
+/*  height: 30px;*/
   margin: 1px 1px;
-  line-height: 30px;
+/*  line-height: 30px;*/
   text-overflow: ellipsis;
   overflow: hidden;
   padding-left: 10px;
@@ -389,7 +393,7 @@
 }
 .cal-year-box .row-fluid:hover,
 .cal-row-fluid:hover {
-  background-color: #fafafa;
+  /*background-color: #fafafa;*/
 }
 .cal-month-day {
   height: 100px;

@@ -13,10 +13,10 @@
         }
         echo '<hr>';
         foreach ($especialistas_tarde as $row) {
-          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="'. base_url().'citas/cal_esp/'. $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         foreach ($especialistas_completo as $row) {
-          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="'. base_url().'citas/cal_esp/'. $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         ?>
       </ul>
