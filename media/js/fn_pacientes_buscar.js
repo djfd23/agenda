@@ -20,8 +20,8 @@ function actualizar(i)
 	var post = 'buscar='+$('#buscar').val();
 	post += '&limit='+$('#limit').val();
 	var url, cadena;
-	if (i == 0 || i == base_url+'pacientes/filtrar/')
-		url = base_url+'pacientes/filtrar/0';
+	if (i == 0 || i == base_url+'pacientes/filtrar/'+referido+'/0')
+		url = base_url+'pacientes/filtrar/'+referido+'/';
 	else
 		url = i;
 	offset = url;
@@ -49,11 +49,15 @@ function actualizar(i)
 					cadena+= '<td>'+datos.datos[i].telefono1+'</td>';
 				else
 					cadena+='<td>'+ datos.datos[i].telefono  +'</td>';
-				if(datos.datos[i].referido_nombre === 'No Aplica')
-					cadena+= '<td></td>';
+				cadena+='<td>'+ datos.datos[i].observaciones +'</td>';
+				if (datos.datos[i].status == 1)
+					cadena += '<td><span class="label label-success">Activo</span></td>';
+				else if (datos.datos[i].status == 2)
+					cadena += '<td><span class="label label-default">Inactivo</span></td>';
+				else if (datos.datos[i].status == 4)
+					cadena += '<td><span class="label label-danger">Cierre Definitivo</span></td>';
 				else
-					cadena+='<td>'+ datos.datos[i].referido_nombre +'</td>';
-				cadena+='<td>'+ datos.datos[i].status_nombre +'</td>';
+					cadena += '<td><span class="label label-warning">Alta Temporal</span></td>';
 				cadena+='</tr>';
 				$('#tabla_pacientes tbody').append(cadena);
 				if(!$('#tabla_pacientes tbody').is(':visible'))

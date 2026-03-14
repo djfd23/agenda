@@ -9,11 +9,17 @@ class Citas_model extends CI_Model {
 
   public function guardar($cita) {
     $cita->observaciones = $this->db->escape($cita->observaciones);
+    if (!isset($cita->turno) || !is_numeric($cita->turno))
+      $cita->turno = 'null';
+    if (!isset($cita->status))
+      $cita->status = 1;
+    if ($cita->turno == 'null' && !in_array($cita->status, array(1,4)))
+      $cita->status = 1;
 
     //verificamos que no tenga otra cita con el mismo especialista el mismo dia
     if (!is_numeric($cita->id)) {
       $cita->fecha = $this->db->escape($cita->fecha);
-      $sql = 'select count(*) as total from citas where especialista = ' . $cita->especialista . ' and paciente = ' . $cita->paciente . ' and fecha = ' . $cita->fecha;
+      $sql = 'select count(*) as total from citas where especialista = ' . $cita->especialista .' and paciente = ' . $cita->paciente . ' and fecha = ' . $cita->fecha;
       $consulta = $this->db->query($sql);
       if ($consulta->row()->total > 0)
         return -2;
@@ -32,9 +38,15 @@ class Citas_model extends CI_Model {
         " values($cita->especialista,$cita->paciente,$historia,$referido,$cita->fecha,$cita->motivo,$cita->observaciones,$cita->status,localtimestamp," .
         $this->session->userdata('id') . ")";
     } else {
-      $sql = "update citas set motivo = $cita->motivo, status = $cita->status," .
-        " observaciones = $cita->observaciones, fh_modificacion = localtimestamp, u_modificacion = " . $this->session->userdata('id') .
-        " where id = $cita->id";
+      if ($this->session->userdata('grupo_usuario') <=2){
+        $sql = "update citas set motivo = $cita->motivo, status = $cita->status, turno = $cita->turno, especialista=$cita->especialista, " .
+          " observaciones = $cita->observaciones, fh_modificacion = localtimestamp, u_modificacion = " . $this->session->userdata('id') .
+          " where id = $cita->id";        
+      }else{
+        $sql = "update citas set motivo = $cita->motivo, status = $cita->status, " .
+          " observaciones = $cita->observaciones, fh_modificacion = localtimestamp, u_modificacion = " . $this->session->userdata('id') .
+          " where id = $cita->id";                
+      }
     }
     $this->db->query($sql);
     return $this->db->affected_rows();
@@ -71,7 +83,7 @@ class Citas_model extends CI_Model {
   }
 
   public function asignar_turno($id) {
-    $sql = 'select * from citas where id = ' . $id;
+    $sql = 'select * from citas_lista where id = ' . $id;
     $consulta = $this->db->query($sql);
     $cita = $consulta->row();
 
@@ -80,7 +92,10 @@ class Citas_model extends CI_Model {
       return -2;
 
     $cita->fecha = $this->db->escape($cita->fecha);
-    $sql = 'select max(turno) as turno from citas where especialista = ' . $cita->especialista . ' and fecha = ' . $cita->fecha;
+    if ($cita->especialidad != 8)
+      $sql = 'select max(turno) as turno from citas where especialista = ' . $cita->especialista . ' and fecha = ' . $cita->fecha;
+    else
+      $sql = 'select max(turno) as turno from citas_lista where especialidad = 8 and fecha = ' . $cita->fecha;
     $consulta = $this->db->query($sql);
     $turno = !is_numeric($consulta->row()->turno) ? 1 : $consulta->row()->turno + 1;
 
@@ -114,10 +129,18 @@ class Citas_model extends CI_Model {
     $fecha = !strtotime($fecha) ? $this->db->escape(date('d-m-Y')) : $this->db->escape($fecha);
     //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
     $sql = 'select * from citas_lista3';
-    if ($especialista == 15 or $especialista == 16)
-      $sql = $sql . ' where (especialista = 15 or especialista =16) and fecha = ' . $fecha;
-    else
-      $sql = $sql . ' where especialista = ' . $especialista . ' and fecha = ' . $fecha;
+    $sql = $sql . ' where especialista = ' . $especialista . ' and fecha = ' . $fecha;
+    $sql = $sql . ' order by turno,historia,id';
+    $consulta = $this->db->query($sql);
+    return $consulta->result();
+  }
+
+  public function citas_especialidad($especialidad = FALSE, $fecha = FALSE) {
+    $this->db->query("SET datestyle TO postgres, dmy;");
+    $fecha = !strtotime($fecha) ? $this->db->escape(date('d-m-Y')) : $this->db->escape($fecha);
+    //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
+    $sql = 'select * from citas_lista3';
+    $sql = $sql . ' where especialidad = ' . $especialidad . ' and fecha = ' . $fecha;
     $sql = $sql . ' order by turno,historia,id';
     $consulta = $this->db->query($sql);
     return $consulta->result();
@@ -160,11 +183,17 @@ class Citas_model extends CI_Model {
     $sql = 'update citas set' .
       ' fh_modificacion = localtimestamp,' .
       ' status = ' . $cita->status .','.
-      ' u_modificacion = ' . $this->session->userdata('id') . ',';
+      ' motivo = ' . $cita->motivo .',';
+    if (isset($cita->especialista) && is_numeric($cita->especialista)) 
+      $sql .= 'especialista = '. $cita->especialista.',';
+
+    $sql .= ' u_modificacion = ' . $this->session->userdata('id') . ',';
 
     if (($cita->status == 2) || ($cita->status == 3)) {
+      $cita->observaciones = $this->db->escape($cita->observaciones);
       $cita->evolucion = $this->db->escape($cita->evolucion);
-      $sql = $sql . ' evolucion = ' . $cita->evolucion;
+      $sql = $sql . ' evolucion = ' . $cita->evolucion. ','.
+      'observaciones = '. $cita->observaciones;
     }
 
     if ($cita->status == 4) {

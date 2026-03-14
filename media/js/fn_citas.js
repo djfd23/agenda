@@ -25,10 +25,8 @@ function citas_especialista() {
     type: "POST",
     success: function(datos) {
       $(t_cita_esp + 'tbody').html('');
-      var j = 1;
       for (var i = 0; i < datos.length; i++) {
         cadena = '<tr>';
-        cadena += '<td>'+ j++ +'</td>';
         if (datos[i].turno !== null)
           cadena += '<td>' + datos[i].turno + '</td>';
         else
@@ -38,9 +36,9 @@ function citas_especialista() {
         else
           cadena += '<td></td>';
         if (datos[i].referido == 0)
-          cadena += '<td>' + datos[i].paciente_nombre + '</td>';
+          cadena += '<td><a href="'+base_url+'pacientes/ver/'+datos[i].paciente+'">' + datos[i].paciente_nombre + '</a></td>';
         else
-          cadena += '<td>' + datos[i].paciente_nombre +' ('+ datos[i].referido_nombre+')'+ '</td>';
+          cadena += '<td><a href="'+base_url+'pacientes/ver/'+datos[i].paciente+'">' + datos[i].paciente_nombre +' ('+ datos[i].referido_nombre+')'+ '</a></td>';
         cadena += '<td>' + datos[i].motivo_nombre + '</td>';
         cadena += '<td>' + datos[i].observaciones + '</td>';
         if (datos[i].turno !== null && datos[i].status == 1)
@@ -50,9 +48,9 @@ function citas_especialista() {
         cadena += '<td>';
         if (datos[i].turno === null && $('[name=_fecha]').val() == $('[name=_hoy]').val())
           cadena += '<button type="button" class="btn btn-xs btn-success" onclick="citas2_asignar_turno(' + datos[i].id + ');"><span class="glyphicon glyphicon-tag"></span></button>';
-        if (process($('[name=_fecha]').val()) >= process($('[name=_hoy]').val()) )
+        if (process($('[name=_fecha]').val()) >= process($('[name=_hoy]').val()) || (user_group <= 2))
           cadena += ' <button type="button" class="btn btn-xs btn-info" onclick="citas2_get(' + datos[i].id + ');"><span class="glyphicon glyphicon-edit"></span></button>';
-        if (datos[i].turno === null && process($('[name=_fecha]').val()) >= process($('[name=_hoy]').val()) ){
+        if ((datos[i].turno === null && process($('[name=_fecha]').val()) >= process($('[name=_hoy]').val())) || (user_group <= 2) ){
           cadena += ' <button type="button" class="btn btn-xs btn-danger" onclick="citas2_eliminar(' + datos[i].id + ');"><span class="glyphicon glyphicon-minus-sign"></span></button>';
         }
         cadena += '</td>';
@@ -191,7 +189,9 @@ function citas2_get(id) {
       $(f_cita + '[name=fecha]').val(datos.fecha);
       $(f_cita + '[name=fecha]').attr('disabled','disabled');
       $(f_cita + '[name=especialista]').val(datos.especialista);
-      $(f_cita + '[name=especialista]').attr('disabled','disabled');
+      if($('[name=grupo_usuario]')>2){
+        $(f_cita + '[name=especialista]').attr('disabled','disabled');        
+      }
       $(f_cita + '[name=motivo]').val(datos.motivo);
       $(f_cita + '[name=status]').val(datos.status);
       $(f_cita + '[name=turno]').val(datos.turno);
@@ -223,6 +223,7 @@ $(document).ready(function() {
     $(f_cita+'[name=id]').val('');
     $(f_cita+'[name=status]').val('');
     $(f_cita+'[name=paciente]').val('');
+    $(f_cita+'[name=turno]').val('');
     $(f_cita + '[name=fecha]').removeAttr('disabled');
     $(f_cita + '[name=especialista]').removeAttr('disabled');
   });

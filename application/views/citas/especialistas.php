@@ -8,15 +8,14 @@
       <ul class="nav nav-sidebar">
         <?php
         foreach ($especialistas_dia as $row) {
-          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="' . $row->id . '" title="'.$row->especialidad_nombre.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         echo '<hr>';
         foreach ($especialistas_tarde as $row) {
-          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="' . $row->id . '" title="'.$row->especialidad_nombre.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
-        foreach ($especialistas_completo as $row) {
-          echo '<li><a href="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
-        }
+        //Trabajo Social
+        echo '<li><a href="16"><b>Trabajo Social</b></a></li>';
         ?>
       </ul>
     </div>
@@ -27,7 +26,7 @@
         <table class="table table-hover table-bordered table-condensed" id="tabla_citas_especialista">
           <thead>
             <tr class="active">
-              <th>Nº</th><th>Turno</th><th>Hist</th><th>Paciente</th><th>Motivo</th>
+              <th>Turno</th><th>Hist</th><th>Paciente</th><th>Motivo</th>
               <th>Observaciones</th><th>Estatus</th><th>Opciones</th>
             </tr>
           </thead>
@@ -53,6 +52,7 @@
 <script src="<?php echo base_url(); ?>media/js/fn_citas.js"></script>
 
 <script type="text/javascript">
+var user_group = <?php echo $usuario->grupo_usuario; ?>;
   $(document).ready(function() {
     $('#especialista a').click(function(e) {
       e.preventDefault();

@@ -43,24 +43,28 @@ class Pacientes extends CI_Controller {
     $this->index();
   }
 
-  public function index() {
+  public function index($referido=-1) {
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'pacientes';
     $this->load->library('pagination');
 
+    $data["referido"] = $referido;
     $data["limites"] = $this->general_model->get('app_limites');
     $data["sexos"] = $this->general_model->get('sexos');
     $data["referentes"] = $this->general_model->get('referentes');
     $data["estados"] = $this->general_model->get1('estados');
+    $data["municipios"] = array();
+    $data["parroquias"] = array();
     $data["status_pacientes"] = $this->general_model->get1('status_pacientes');
-    $data["lista"] = $this->pacientes_model->filtrar(FALSE, 0, 10);
 
-    $total = $this->pacientes_model->total_filtradas('');
-    $config['base_url'] = base_url() . 'pacientes/filtrar/';
+    $total = $this->pacientes_model->total_filtradas('',$referido);
+    $config['base_url'] = base_url() . 'pacientes/filtrar/'.$referido;
     $config['total_rows'] = $total;
     $config['per_page'] = 10;
     $this->pagination->initialize($config);
     $data["enlaces"] = $this->pagination->create_links();
+
+    $data["lista"] = $this->pacientes_model->filtrar(FALSE, 0, 10,$referido);
 
     $paciente = new stdClass();
     $paciente->id = '';
@@ -113,7 +117,7 @@ class Pacientes extends CI_Controller {
     $data["parentescos"] = $this->general_model->get('parentescos');
     $data["status_pacientes"] = $this->general_model->get('status_pacientes');
     $data["status_especialidades"] = $this->general_model->get('status_especialidades');
-    $data["diagnosticos"] = $this->general_model->get('diagnosticos');
+    $data["diagnosticos"] = $this->general_model->get1('diagnosticos');
     $data["especialidades"] = $this->general_model->get('especialidades');
     $data["especialistas"] = $this->usuarios_model->get_especialistas();
     $data['especialidades_paciente'] = $this->pacientes_model->get_especialidades($id);
@@ -166,7 +170,7 @@ class Pacientes extends CI_Controller {
     }
   }
 
-  public function filtrar($i = 0) {
+  public function filtrar($referido = -1,$i=0) {
     $this->form_validation->set_rules('buscar', 'buscar', 'trim|max_length[100]');
     $this->form_validation->set_rules('limit', 'limit', 'trim|integer');
 //		$this->form_validation->set_rules('offset', 'offset', 'trim|integer');
@@ -174,18 +178,20 @@ class Pacientes extends CI_Controller {
       $limit = $this->input->post('limit');
 //			$offset = is_numeric($this->input->post($offset)) ? $this->input->post($offset) : 0;
       $buscar = $this->input->post('buscar') !== FALSE && $this->input->post('buscar') !== '' ? $this->input->post('buscar') : FALSE;
-      $total = $this->pacientes_model->total_filtradas($buscar);
+      $total = $this->pacientes_model->total_filtradas($buscar,$referido);
 //			echo json_encode($this->pacientes_model->filtrar($estado,$buscar,$limit,$offset));
 
       $this->load->library('pagination');
-      $config['base_url'] = base_url() . 'pacientes/filtrar/';
+      $config['base_url'] = base_url() . 'pacientes/filtrar/'.$referido;
       $config['total_rows'] = $total;
       $config['per_page'] = $limit;
+      $config['cur_page'] = $i;
+      $config['uri_segment'] = $i;
       $this->pagination->initialize($config);
 
       $json = array("total" => $total,
 //					"datos"=>$this->pacientes_model->filtrar($estado,$buscar,$offset,$limit),
-        "datos" => $this->pacientes_model->filtrar($buscar, $i, $limit),
+        "datos" => $this->pacientes_model->filtrar($buscar, $i, $limit,$referido),
         "paginacion" => $this->pagination->create_links());
       echo json_encode($json);
     } else {

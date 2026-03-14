@@ -111,22 +111,26 @@ class Pacientes_model extends CI_Model {
     return $consulta->row()->total;
   }
 
-  public function filtrar($buscar = FALSE, $offset = 0, $limit = 10) {
+  public function filtrar($buscar = FALSE, $offset = 0, $limit = 10, $referido = -1) {
     $this->db->query("SET datestyle TO postgres, dmy;");
 //		$buscar = $this->db->escape_like_str($buscar);
 
     $sql = "select *,telefonos[1] as telefono from pacientes_lista";
+    if ($referido == -2) {
+      $sql .= " where historia > 0";
+    }else{
+      if($referido >=0){
+        $sql .= " where referido = ". (int)$referido;
+      }else{
+        $sql .= " where referido >= 0";
+      }
+
+    }
     if ($buscar != FALSE || $buscar != '') {
       $palabras = preg_split("/[\s,]+/", $buscar);
-      $i = 0;
       foreach ($palabras as $row) {
         $row = $this->db->escape_like_str($row);
-        if ($i++ == 0) {
-          $sql .= " where";
-        } else {
-          $sql .= " and";
-        }
-        $sql .= " (lower(nombre) like '%" . strtolower($row) . "%'";
+        $sql .= " and (lower(nombre) like '%" . strtolower($row) . "%'";
         $sql .= " or lower(apellido) like '%" . strtolower($row) . "%'";
         if (is_numeric($row)) {
           $sql .= " or historia = " . $row;
@@ -140,24 +144,28 @@ class Pacientes_model extends CI_Model {
     return $consulta->result();
   }
 
-  public function total_filtradas($buscar = FALSE) {
+  public function total_filtradas($buscar = FALSE,$referido=-1) {
 //		$buscar = $this->db->escape_like_str($buscar);
 
     $sql = "select count(*) as total from pacientes_lista";
+    if ($referido == -2) {
+      $sql .= " where historia > 0";
+    }else{
+      if($referido >=0){
+        $sql .= " where referido = ". (int)$referido;
+      }else{
+        $sql .= " where referido >= 0";
+      }
+
+    }
     if ($buscar != FALSE || $buscar != '') {
       $palabras = preg_split("/[\s,]+/", $buscar);
-      $i = 0;
       foreach ($palabras as $row) {
         $row = $this->db->escape_like_str($row);
-        if ($i++ == 0) {
-          $sql .= " where";
-        } else {
-          $sql .= " and";
-        }
-        $sql .= " (lower(nombre) like '%" . strtolower($row) . "%'";
+        $sql .= " and (lower(nombre) like '%" . strtolower($row) . "%'";
         $sql .= " or lower(apellido) like '%" . strtolower($row) . "%'";
         if (is_numeric($row)) {
-          $sql .= " or historia = " . (int) $row;
+          $sql .= " or historia = " . $row;
         }
         $sql .= ')';
       }

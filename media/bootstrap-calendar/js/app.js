@@ -4,7 +4,7 @@
 
 	var options = {
     language: 'es-ES',
-		events_source: 'http://agenda.ve/citas/cal_esp/'+$('[name=_especialista]').val(),
+		events_source: base_url+'citas/cal_esp/'+$('[name=_especialista]').val(),
 		view: 'month',
 		tmpl_path: '/media/bootstrap-calendar/tmpls/',
 		tmpl_cache: false,

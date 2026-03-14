@@ -156,14 +156,14 @@ class Usuarios_model extends CI_Model {
 
   public function iniciar_session($cedula = FALSE, $clave = FALSE) {
     //En dado caso que no exista id se devolvera la estado completa, caso contrario se devolvera el registro especificado
-    $sql = 'select * from usuarios where status = 1 and cedula = ' . $this->db->escape($cedula) . ' and clave = ' . $this->db->escape(sha1(md5($clave)));
+    $sql = 'select * from usuarios where status = 1 and cedula = ' . $this->db->escape($cedula) . ' and clave = ' . $this->db->escape(md5($clave));
     $query = $this->db->query($sql);
     return count($query->row()) > 0 ? $query->row() : FALSE;
   }
 
-  public function editar_clave($p) {
-    $id = $this->db->escape($p['id']);
-    $new_clave = $this->db->escape(sha1(md5($id['clave'])));
+  public function cambiar_clave($p) {
+    $id = $p['id'];
+    $new_clave = $this->db->escape(sha1(md5($p['clave'])));
 
     //Editamos el elemento en la tabla
     $sql = 'update usuarios set ' .

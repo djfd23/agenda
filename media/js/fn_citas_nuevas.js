@@ -112,7 +112,10 @@ function citas_paciente_actualizar(condicion) {
           cadena += '<td></td>';
         else
           cadena += '<td>' + datos[i].turno + '</td>';
-        cadena += '<td>' + datos[i].especialista_nombre + '(' + datos[i].especialidad_nombre + ')</td>';
+        if (datos[i].especialidad_nombre == 'Trabajo Social')
+          cadena += '<td>Trabajo Social</td>';
+        else
+          cadena += '<td>' + datos[i].especialista_nombre + '(' + datos[i].especialidad_nombre + ')</td>';
         cadena += '<td>' + datos[i].motivo_nombre + '</td>';
         if (datos[i].status === 1 && datos[i].turno > 0)
           cadena += '<td>En Espera</td>';
@@ -154,7 +157,9 @@ function citas_get(id) {
       $(f_cita + '[name=fecha]').val(datos.fecha);
       $(f_cita + '[name=fecha]').attr('disabled','disabled');
       $(f_cita + '[name=especialista]').val(datos.especialista);
-      $(f_cita + '[name=especialista]').attr('disabled','disabled');
+      if(grupo_usuario > 2){
+        $(f_cita + '[name=especialista]').attr('disabled','disabled');        
+      }
       $(f_cita + '[name=motivo]').val(datos.motivo);
       $(f_cita + '[name=status]').val(datos.status);
       $(f_cita + '[name=turno]').val(datos.turno);
@@ -163,6 +168,12 @@ function citas_get(id) {
       $('#tabla').attr('class', 'form-group hide');
       $(m_cita+'.modal-dialog').attr('style', '');
       $(f_cita + '.modal-footer').append('<button type="button" class="btn btn-danger pull-left" name="_suspender">Suspender</button>');
+        $(f_cita+'[name=_suspender]').click(function(e) {
+          e.preventDefault();
+          $(f_cita+'[name=status]').val('4');
+          cita_guardar();
+        });
+
     },
     error: function() {
       $(t_cita_pac).before(alerta('alert-danger', '<strong>En estos momentos no podemos cumplir sus requerimientos, intente luego.</strong>'));
@@ -256,6 +267,7 @@ function cita_guardar() {
     processData: 'false',
     type: "POST",
     success: function(datos) {
+      console.log(datos);
       $(f_cita + ':submit').button('reset');
       if (!$.isNumeric(datos) || datos < 1)
       {
@@ -290,7 +302,7 @@ $(document).ready(function() {
   $(f_cita+'[name=_suspender]').click(function(e) {
     e.preventDefault();
     $(f_cita+'[name=status]').val('4');
-    cita2_guardar();
+    cita_guardar();
   });
 
   $('#l0 a').click(function(e) {
@@ -335,8 +347,10 @@ $(document).ready(function() {
     $(f_cita+'[name=id]').val('');
     $(f_cita+'[name=status]').val('1');
     $(f_cita + '[name=fecha]').removeAttr('disabled');
-    $(f_cita + '[name=especialista]').removeAttr('disabled');
     $(f_cita + '[name=_suspender]').remove();
+    if(grupo_usuario != 3){
+      $(f_cita + '[name=especialista]').removeAttr('disabled');      
+    }
     $(t_cita_esp+'tbody').html('');
   });
 

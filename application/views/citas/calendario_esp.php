@@ -15,9 +15,8 @@
         foreach ($especialistas_tarde as $row) {
           echo '<li><a href="'. base_url().'citas/cal_esp/'. $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
-        foreach ($especialistas_completo as $row) {
-          echo '<li><a href="'. base_url().'citas/cal_esp/'. $row->id . '">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
-        }
+        //Trabajo Social
+        echo '<li><a href="'. base_url().'citas/cal_esp/16"><b>Trabajo Social</b></a></li>';
         ?>
       </ul>
     </div>

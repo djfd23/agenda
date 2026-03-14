@@ -32,7 +32,10 @@ class Citas extends CI_Controller {
     $data["especialistas"] = $this->usuarios_model->get_especialistas();
     $data['v_pacientes'] = 2;
     $data['modal_cita'] = $this->load->view('citas/modal_cita', $data, TRUE);
-    $data["citas"] = $this->citas_model->citas_especialistas($this->session->userdata('id'), date('d-m-Y'));
+    if($this->session->userdata('especialidad') != 8)
+      $data["citas"] = $this->citas_model->citas_especialistas($this->session->userdata('id'), date('d-m-Y'));
+    else
+      $data["citas"] = $this->citas_model->citas_especialidad(8, date('d-m-Y'));      
     $this->load->view('templates/cabecera');
     $this->load->view('templates/menu', $data);
     $this->load->view('citas/mis_citas', $data);
@@ -47,6 +50,7 @@ class Citas extends CI_Controller {
     $data["especialistas_completo"] = $this->usuarios_model->get_especialistas(3);
     $data["especialistas"] = $this->usuarios_model->get_especialistas();
     $data["motivos"] = $this->general_model->get1('motivos_citas');
+    $data["status"] = $this->general_model->get1('status_citas');
     $data['v_pacientes'] = 0;
     $data['modal_cita'] = $this->load->view('citas/modal_cita', $data, TRUE);
     $this->load->view('templates/cabecera');
@@ -70,7 +74,11 @@ class Citas extends CI_Controller {
     if ($this->form_validation->run()) {
       $especialista = $this->input->post('especialista');
       $fecha = $this->input->post('fecha');
-      echo json_encode($this->citas_model->citas_especialistas($especialista, $fecha));
+      $especialista = $this->usuarios_model->get($especialista);
+      if ($especialista->especialidad != 8)
+        echo json_encode($this->citas_model->citas_especialistas($especialista->id, $fecha));
+      else
+        echo json_encode($this->citas_model->citas_especialidad(8, $fecha));        
     } else
       return false;
   }
@@ -103,6 +111,7 @@ class Citas extends CI_Controller {
     $this->form_validation->set_rules('especialista', 'especialista', 'trim|integer');
     $this->form_validation->set_rules('motivo', 'motivo', 'trim|required|integer');
     $this->form_validation->set_rules('status', 'status', 'trim|integer');
+    $this->form_validation->set_rules('turno', 'turno', 'trim|integer');
     $this->form_validation->set_rules('observaciones', 'observaciones', 'trim|max_length[255]');
     if ($this->form_validation->run()) {
       echo $this->citas_model->guardar((object) $this->input->post());
@@ -132,6 +141,9 @@ class Citas extends CI_Controller {
   public function atender($id) {
     $data['usuario'] = (object) $this->session->all_userdata();
     $data["menu"] = 'atender';
+    $data["motivos"] = $this->general_model->get_motivos($data["usuario"]->especialidad);
+    if($this->session->userdata('especialidad') == 8)
+      $data["especialistas"] = $this->usuarios_model->get_especialistas(3);
 
     $this->citas_model->atender_cita($id);
     $data["info_cita"] = $this->citas_model->get_info($id);
@@ -147,6 +159,8 @@ class Citas extends CI_Controller {
     $this->load->library('form_validation');
     $this->form_validation->set_rules('id', 'Id', 'trim|required|integer');
     $this->form_validation->set_rules('status', 'status', 'trim|required|integer');
+    $this->form_validation->set_rules('motivo', 'motivo', 'trim|required|integer');
+    $this->form_validation->set_rules('especialista', 'especialista', 'trim|integer');
     $this->form_validation->set_rules('evolucion', 'evolucion', 'trim');
     $this->form_validation->set_rules('observaciones', 'observaciones', 'trim');
     if ($this->form_validation->run()) {
@@ -162,7 +176,7 @@ class Citas extends CI_Controller {
       $out[] = array(
         'id' => $row->id,
         'title' => $row->paciente_nombre.' ('.$row->historia.') '.$row->motivo_nombre. '. -'.$row->diagnostico,
-        'url' => '#',
+        'url' => base_url().'pacientes/ver/'.$row->paciente,
         'class' => $row->motivo == 2 ? 'event-info' : 'event-warning',
         'start' => strtotime($row->fecha) . '000',
         'end' => strtotime($row->fecha) . '000'

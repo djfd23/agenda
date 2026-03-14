@@ -5,14 +5,14 @@
       <ul class="nav nav-sidebar">
         <?php
         foreach ($especialistas_dia as $row) {
-          echo '<li><a href="'.$row->id.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="'.$row->id.'" title="'.$row->especialidad_nombre.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         echo '<hr>';
         foreach ($especialistas_tarde as $row) {
-          echo '<li><a href="'.$row->id.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="'.$row->id.'" title="'.$row->especialidad_nombre.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         foreach ($especialistas_completo as $row) {
-          echo '<li><a href="'.$row->id.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
+          echo '<li><a href="'.$row->id.'" title="'.$row->especialidad_nombre.'">' . $row->nombre . ' ' . $row->apellido . '</a></li>';
         }
         ?>
       </ul>

@@ -26,8 +26,8 @@
     <div class="table-responsive">
       <table class="table table-hover table-bordered" id="tabla_pacientes">
         <thead>
-          <tr class="active"><th class="col-xs-1">Historia</th><th class="col-xs-3">Nombre</th><th class="col-xs-2">F. Nacimiento</th>
-            <th class="col-xs-3">Teléfonos</th><th class="col-xs-2">Referido</th><th class="col-xs-1">Estatus</th></tr>
+          <tr class="active"><th>Historia</th><th>Nombre</th><th >F. Nacimiento</th>
+            <th>Teléfonos</th><th>Observaciones</th><th>Estatus</th></tr>
         </thead>
         <tbody>
           <?php foreach ($lista as $row) { ?>
@@ -36,8 +36,21 @@
               <td><?php echo $row->nombre . ' ' . $row->apellido; ?></td>
               <td><?php echo $row->f_nacimiento; ?></td>
               <td><?php echo $row->telefono; ?></td>
-              <td><?php echo $row->referido_nombre === 'No Aplica' ? '' : $row->referido_nombre; ?></td>
-              <td><?php echo $row->status_nombre; ?></td>
+              <td><?php echo $row->observaciones; ?></td>
+              <td><?php switch ($row->status) {
+                case 1:
+                  echo '<span class="label label-success">Activo</span>';
+                  break;
+                case 2:
+                  echo '<span class="label label-default">Inactivo</span>';
+                  break;
+                case 4:
+                  echo '<span class="label label-danger">Cierre Definitivo</span>';
+                  break;
+                case 5:
+                  echo '<span class="label label-warning">Alta Temporal</span>';
+                  break;
+              } ?></td>
             </tr>
           <?php } ?>
         </tbody>
@@ -48,6 +61,7 @@
 </div>
 <?php echo $modal_identificacion; ?>
 
+<script> var referido = <?php echo $referido; ?></script>
 <script src="<?php echo base_url(); ?>media/jquery.maskedinput.min.js"></script>
 <script src="<?php echo base_url(); ?>media/jquery.numeric.js"></script>
 <script src="<?php echo base_url(); ?>media/moment-2.4.0.js"></script>

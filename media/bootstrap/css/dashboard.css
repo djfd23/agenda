@@ -55,8 +55,13 @@ body {
 .nav-sidebar > .active > a {
   color: #fff;
   background-color: #428bca;
+  font-weight: bold;
 }
-
+.nav>li>a:hover, .nav>li>a:focus {
+  color: #fff;
+  text-decoration: none;
+  background-color: #428bca;
+}
 
 /*
  * Main content

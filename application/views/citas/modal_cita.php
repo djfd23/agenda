@@ -31,16 +31,24 @@
               <?php
               if (is_numeric($usuario->especialidad))
                 echo '<input type="hidden" name="especialista" value="' . $usuario->id . '">';
+              echo '<input type="hidden" name="grupo_usuario" value="' . $usuario->grupo_usuario . '">';  
               ?>
-              <select class="form-control" name="especialista" required <?php if (is_numeric($usuario->especialidad)) echo 'disabled'; ?>>
+              <select class="form-control" name="especialista" required <?php if (is_numeric($usuario->especialidad) && $usuario->especialidad != 9) echo 'disabled'; ?>>
                 <option value="">Especialistas</option>
                 <?php
                 foreach ($especialistas as $row) {
-                  if (is_numeric($usuario->especialidad) && $usuario->id == $row->id) {
+                  //if ($row->especialidad == 8) //Si es una trabajadora social continuo
+                    //continue;
+                  if ((is_numeric($usuario->especialidad) && $usuario->especialidad != 9) && $usuario->id == $row->id) {
                     echo '<option value="' . $row->id . '" selected>' . $row->nombre . ' ' . $row->apellido . '(' . $row->especialidad_nombre . ')</option>';
                   } else
                     echo '<option value="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '(' . $row->especialidad_nombre . ')</option>';
                 }
+                  /*if ($usuario->especialidad == 8) {
+                    echo '<option value="" selected>Trabajo Social</option>';
+                  } else{
+                    echo '<option value="16">Trabajo Social</option>';
+                  }*/
                 ?>
               </select>
             </div>
@@ -55,6 +63,23 @@
                 ?>
               </select>
             </div>
+            <?php if ($usuario->grupo_usuario <= 2){?>
+            <div class="form-group col-md-12">
+              <label for="status">Status</label>
+              <select class="form-control" name="status" required>
+                <option value="">Status</option>
+                <?php
+                foreach ($status as $row) {
+                  echo '<option value="' . $row->id . '">' . $row->nombre . '</option>';
+                }
+                ?>
+              </select>
+            </div>
+            <div class="form-group col-md-12">
+              <label for="turno">Turno</label>
+              <input class="form-control" type="text" name="turno" placeholder="Turno"/>
+            </div>
+            <?php } ?>
             <div class="form-group col-md-12">
               <label for="observaciones">Observaciones</label>
               <textarea class="form-control" name="observaciones" placeholder="Observaciones" rows="4"></textarea>
@@ -80,7 +105,7 @@
     <div class="modal-footer">
       <?php
       if ($v_pacientes == 0)
-        echo '<button type="button" class="btn btn-danger pull-left" name="_suspender">Suspender</button>';
+        echo '<button type="button" class="btn btn-danger pull-left" name="_suspender" id="_suspender">Suspender</button>';
       ?>
 
       <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>

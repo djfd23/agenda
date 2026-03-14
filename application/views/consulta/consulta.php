@@ -11,9 +11,19 @@
           $i++;
           echo '<div class="panel panel-default">'
           . '<div class="panel-heading"><h4 class="panel-title">'
-          . '<a data-toggle="collapse" data-parent="#accordion" href="#collapse' . $i . '" style="color: #dd4814">'
-          . $row->especialista_nombre . ' (' . $row->especialidad_nombre . ') <small>' . $row->fecha .' ('.$row->motivo_nombre.') '.$row->status_nombre. '</small>'
-          . '</a></h4></div><div id="collapse' . $i . '" class="panel-collapse collapse">'
+          . '<a data-toggle="collapse" data-parent="#accordion" href="#collapse' . $i . '" style="color: #dd4814">';
+
+          if($row->especialidad_nombre == 'Trabajo Social')
+            echo 'Trabajo Social ';
+          else
+            echo $row->especialista_nombre . ' (' . $row->especialidad_nombre . ')';
+
+          echo ' <small> '.$row->fecha .' ('.$row->motivo_nombre.') '.$row->status_nombre. '</small>'
+          . '</a>';
+if(($row->status == 2 || $row->status == 3) && ($row->especialista == $usuario->id || 
+  (($row->especialista == 15 || $row->especialista == 16) && ($usuario->id == 15 || $usuario->id == 16))))
+  echo '<a href="'.base_url().'citas/atender/'.$row->id.'"><small> Editar</small></a>';
+echo '</h4></div><div id="collapse' . $i . '" class="panel-collapse collapse">'
           . '<div class="panel-body"><strong>Observaciones:</strong> ' . $row->observaciones . '<br><strong>Evolución:</strong> ' . $row->evolucion . '</div></div></div>';
         }
         ?>
@@ -24,18 +34,46 @@
       <h3 style="margin-top: 0px;"><?php echo $info_cita->paciente_nombre;
         if (is_numeric($info_cita->historia)) echo ' #' . $info_cita->historia; ?></h3>
       <form  id="form_atender" class="row">	
-        <div class="panel panel-default">
-          <div class="panel-heading"><strong>Observaciones</strong></div>
-          <div class="panel-body">
-            <?php echo $info_cita->observaciones; ?>
-          </div>
+        <div class="form-group">
+          <label for="motivo">Motivo</label>
+          <select class="form-control" name="motivo" required>
+            <option value="">Seleccione un Motivo</option>
+            <?php
+            foreach ($motivos as $row) {
+              if($row->id == $info_cita->motivo)
+                echo '<option value="'.$row->id.'" selected>'.$row->nombre.'</option>';
+              else
+                echo '<option value="'.$row->id.'">'.$row->nombre.'</option>';
+            }
+            ?>
+          </select>
+        </div>
+        <?php if ($usuario->grupo_usuario == 3 and $usuario->especialidad == 8){?>
+        <div class="form-group">
+          <label for="especialista">Especialista</label>
+          <select class="form-control" name="especialista" required>
+            <option value="">Seleccione un Especialista</optiong>
+            <?php
+            foreach ($especialistas as $row) {
+              if($row->id == $info_cita->especialista)
+                echo '<option value="' . $row->id . '" selected>' . $row->nombre . ' ' . $row->apellido . '(' . $row->especialidad_nombre . ')</option>';
+              else
+                echo '<option value="' . $row->id . '">' . $row->nombre . ' ' . $row->apellido . '(' . $row->especialidad_nombre . ')</option>';
+            }
+            ?>
+          </select>
+        </div>
+        <?php } ?>
+        <div class="form-group">
+          <label for="observaciones">Observaciones</label>
+            <textarea class="form-control" name="observaciones" rows="2" placeholder="Observaciones"><?php echo $info_cita->observaciones; ?></textarea>
         </div>
         <div class="panel panel-default">
           <div class="panel-heading"><strong>Evolución</strong></div>
           <div class="panel-body">
             <input type="hidden" name="id" value="<?php echo $info_cita->id;?>">
             <input type="hidden" name="status" value="<?php echo $info_cita->status;?>">
-            <textarea name="evolucion" class="form-control"><?php echo $info_cita->evolucion;?></textarea>
+            <textarea name="evolucion" class="form-control" required><?php echo $info_cita->evolucion;?></textarea>
           </div>
         </div>
 
@@ -52,10 +90,15 @@
 <script src="<?php echo base_url(); ?>media/jquery-editor/jquery-te-1.4.0.min.js"></script>
 <script src="<?php echo base_url(); ?>media/js/validaciones.js"></script>
 <script>
-  $("textarea").jqte();
+  $("[name=evolucion]").jqte();
   var f_atencion = '#form_atender';
   
   function guardar_consulta(i) {
+  if($('[name=motivo]').val()==''){
+    alert('Por favor Indique el motivo de la consulta')
+    $('[name=motivo]').focus();
+    return false;
+  }
   var post = $(f_atencion).serialize();
   var enlace = base_url + "citas/atencion_cita";
   $.ajax({

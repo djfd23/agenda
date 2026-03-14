@@ -32,7 +32,7 @@ class CI_Pagination {
 
 	var $total_rows			=  0; // Total number of items (database results)
 	var $per_page			= 10; // Max number of items you want shown per page
-	var $num_links			=  2; // Number of "digit" links to show before/after the currently viewed page
+	var $num_links			=  5; // Number of "digit" links to show before/after the currently viewed page
 	var $cur_page			=  0; // The current page being viewed
 	var $use_page_numbers	= FALSE; // Use page number for segment instead of offset
 	var $first_link			= '&lsaquo; First';
@@ -102,6 +102,42 @@ class CI_Pagination {
 				}
 			}
 		}
+	}
+
+	function get_cur_page(){
+		// Set the base page index for starting page number
+		if ($this->use_page_numbers)
+		{
+			$base_page = 1;
+		}
+		else
+		{
+			$base_page = 0;
+		}
+		// Determine the current page number.
+		$CI =& get_instance();
+
+		if ($CI->config->item('enable_query_strings') === TRUE OR $this->page_query_string === TRUE)
+		{
+			if ($CI->input->get($this->query_string_segment) != $base_page)
+			{
+				$this->cur_page = $CI->input->get($this->query_string_segment);
+
+				// Prep the current page - no funny business!
+				$this->cur_page = (int) $this->cur_page;
+			}
+		}
+		else
+		{
+			if ($CI->uri->segment($this->uri_segment) != $base_page)
+			{
+				$this->cur_page = $CI->uri->segment($this->uri_segment);
+
+				// Prep the current page - no funny business!
+				$this->cur_page = (int) $this->cur_page;
+			}
+		}
+		return ($this->cur_page);		
 	}
 
 	// --------------------------------------------------------------------
@@ -334,6 +370,8 @@ class CI_Pagination {
 		return $output;
 	}
 }
+
+
 // END Pagination Class
 
 /* End of file Pagination.php */

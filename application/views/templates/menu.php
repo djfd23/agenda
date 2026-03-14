@@ -18,7 +18,15 @@
       <!-- Collect the nav links, forms, and other content for toggling -->
       <div class="collapse navbar-collapse">
         <ul class="nav navbar-nav">
-            <li <?php if ($menu === 'pacientes') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'pacientes'; ?>">Pacientes</a></li>
+          <li class="dropdown <?php if ($menu === 'pacientes') echo "active"; ?>">
+            <a class="dropdown-toggle" data-toggle="dropdown" href="#">Pacientes <b class="caret"></b></a>
+            <ul class="dropdown-menu">
+              <li><a href="<?php echo base_url().'pacientes/'?>">Todos</a></li>
+              <li><a href="<?php echo base_url().'pacientes/-2'?>">Con Historia</a></li>
+              <li><a href="<?php echo base_url().'pacientes/3'?>">Operación Corazón</a></li>
+              <li><a href="<?php echo base_url().'pacientes/1'?>">Cortesías Dirección</a></li>
+            </ul>
+          </li>
           <?php if ($usuario->grupo_usuario != 3) { ?>
             <li <?php if ($menu === 'especialistas') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'citas/especialistas'; ?>"> Citas por Especialistas</a></li>
             <li <?php if ($menu === 'calendario') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'citas/calendario2'; ?>"> Calendario</a></li>
@@ -28,15 +36,18 @@
             echo '<li';
             echo $menu === 'mis_citas' ? ' class="active"' : '';
             echo '><a href="' . base_url() . 'citas">Citas del día</a></li>';
-            echo '<li';
-            echo $menu === 'calendario' ? ' class="active"' : '';
-            echo '><a href="' . base_url() . 'citas/calendario">Calendario</a></li>';
+            if ($usuario->grupo_usuario > 2) {
+              echo '<li';
+              echo $menu === 'calendario' ? ' class="active"' : '';
+              echo '><a href="' . base_url() . 'citas/calendario">Calendario</a></li>';
+            }
           }
           ?>
         </ul>
         <ul class="nav navbar-nav navbar-right">
+          <li <?php if ($menu === 'estadisticas') echo 'class="active"'; ?>>
+            <a href="<?php echo base_url() . 'estadisticas'; ?>">Estadisticas</a></li>
           <?php if ($usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2) { ?>
-            <li <?php if ($menu === 'estadisticas') echo 'class="active"'; ?>><a href="<?php echo base_url() . 'estadisticas/main'; ?>">Estadisticas</a></li>
             <li class="dropdown <?php if ($menu === 'administrar') echo ' active'; ?>">
               <a href="#" class="dropdown-toggle" data-toggle="dropdown">Administrar <b class="caret"></b></a>
               <ul class="dropdown-menu">
@@ -62,7 +73,7 @@
           <li class="dropdown">
             <a href="#" class="dropdown-toggle" data-toggle="dropdown"><?php echo $usuario->nombre . ' ' . $usuario->apellido; ?> <b class="caret"></b></a>
             <ul class="dropdown-menu">
-              <li><a href="#">Configurar mi cuenta</a></li>
+              <li><a href="<?php echo base_url() . 'usuarios/cambiar_clave'; ?>">Cambiar clave</a></li>
               <li class="divider"></li>
               <li><a href="<?php echo base_url() . 'logout' ?>">Salir</a></li>
             </ul>

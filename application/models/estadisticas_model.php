@@ -9,148 +9,135 @@
  */
 class Estadisticas_model extends CI_Model {
 
-	function __construct() {
-		parent::__construct();
-		$this->load->database();
-	}
+  function __construct() {
+    parent::__construct();
+    $this->load->database();
+  }
 
-	/* --------------------------------------------------------Consultas General----------------------------------------------------------------------- */
+  function get($f_ini = FALSE, $f_fin = FALSE) {
+    //primero si no recibimos ninguna fecha asignamos la fecha de hoy a f_ini y f_fin
+    $f_ini = !strtotime($f_ini) ? date("Y-m-d") : date("Y-m-d", strtotime($f_ini));
+    $f_ini = $this->db->escape($f_ini);
+    $f_fin = !strtotime($f_fin) ? date("Y-m-d") : date("Y-m-d", strtotime($f_fin));
+    $f_fin = $this->db->escape($f_fin);
 
-	public function total_pacientes($fecha_inicio = FALSE, $fecha_final = FALSE) {
-		$sql = 'select count(*) as total from (select distinct paciente from citas where id > 0';
+    $result = new stdClass();
 
-		if ($fecha_inicio != FALSE) {
-			$fecha_inicio = $this->db->escape($fecha_inicio);
-			$sql = $sql . ' and  fecha >= ' . $fecha_inicio;
-		}
+    /* Cifras Generales sin importar el status */
 
-		if ($fecha_final != FALSE) {
-			$fecha_final = $this->db->escape($fecha_final);
-			$sql = $sql . ' and  fecha <= ' . $fecha_final;
-		}
+    //Total de citas generadas en el periodo
+    $sql = "select count(*) as total from citas_lista3 where fecha >= $f_ini and fecha <= $f_fin";
+    $consulta = $this->db->query($sql);
+    $result->total_citas_generadas = $consulta->row()->total;
 
-		$sql = $sql . ' ) as pacientes';
-		$consulta = $this->db->query($sql);
-		return $consulta->row();
-	}
+    //Total de Pacientes citados
+    $sql = "select count(distinct(paciente)) as total from citas_lista3" .
+            " where fecha >= $f_ini and fecha <= $f_fin";
+    $consulta = $this->db->query($sql);
+    $result->total_pacientes_citados = $consulta->row()->total;
 
-	public function total_citas($fecha_inicio = FALSE, $fecha_final = FALSE) {
-		$sql = 'select count(*) as total from data_citas where id > 0';
+    //Total de citas por Status
+    $sql = "select a.id as id,a.nombre as status, count(b.id) as total" .
+            " from status_citas a" .
+            " left join (select * from citas where fecha >= $f_ini and fecha <= $f_fin)" .
+            " as b on a.id = b.status" .
+            " group by a.id, a.nombre order by a.nombre";
+    $consulta = $this->db->query($sql);
+    $result->total_citas_por_status = $consulta->result();
 
-		if ($fecha_inicio != FALSE) {
-			$fecha_inicio = $this->db->escape($fecha_inicio);
-			$sql = $sql . ' and  fecha >= ' . $fecha_inicio;
-		}
+    //Cifras en base a los pacientes atendidos
+    //Total Atendidos de citas por Motivo
+    $sql = "select a.id as id,a.nombre as motivo, count(b.id) as total" .
+            " from motivos_citas a" .
+            " left join (select * from citas" .
+            " where fecha >= $f_ini and fecha <= $f_fin and (status = 2 or status = 3))" .
+            " as b on a.id = b.motivo" .
+            " group by a.id, a.nombre order by a.nombre";
+    $consulta = $this->db->query($sql);
+    $result->total_atendidos_por_motivos = $consulta->result();
 
-		if ($fecha_final != FALSE) {
-			$fecha_final = $this->db->escape($fecha_final);
-			$sql = $sql . ' and  fecha <= ' . $fecha_final;
-		}
+    //Total de consultas y pacientes atendidos por especialidad
+    $sql = "select a.*, count(b.id) as consultas, count(distinct(paciente,especialista)) as pacientes
+         from especialidades a
+         join (select c.id, c.paciente, c.especialista, e.especialidad
+         from citas c join usuarios e on c.especialista = e.id
+         where fecha >= $f_ini and fecha <= $f_fin and (c.status = 2 or c.status = 3) and especialidad < 8)
+         as b on a.id = b.especialidad
+         group by a.id, a.nombre
+        union
+        select a.*, count(b.id) as consultas, count(distinct(paciente)) as pacientes
+         from especialidades a
+         join (select c.id, c.paciente, c.especialista, e.especialidad
+         from citas c join usuarios e on c.especialista = e.id
+         where fecha >= $f_ini and fecha <= $f_fin and (c.status = 2 or c.status = 3) and especialidad = 8)
+         as b on a.id = b.especialidad
+         group by a.id, a.nombre
+         order by id
+        ";
 
-		$consulta = $this->db->query($sql);
-		return $consulta->row();
-	}
 
-	public function total_general_status($fecha_inicio = FALSE, $fecha_final = FALSE) {
-		$fecha = ' ';
+/*    $sql = "select a.*, count(b.id) as consultas, count(distinct(paciente,especialista)) as pacientes" .
+            " from especialidades a" .
+            " left join (select c.id, c.paciente, c.especialista, e.especialidad" .
+            " from citas c join usuarios e on c.especialista = e.id" .
+            " where fecha >= $f_ini and fecha <= $f_fin and (c.status = 2 or c.status = 3) and especialidad < 8)" .
+            " as b on a.id = b.especialidad" .
+            " group by a.id, a.nombre";
+    $sql .= " union select a.*, count(b.id) as consultas, count(distinct(paciente)) as pacientes" .
+            " from especialidades a" .
+            " left join (select c.id, c.paciente, c.especialista, e.especialidad" .
+            " from citas c join usuarios e on c.especialista = e.id" .
+            " where fecha >= $f_ini and fecha <= $f_fin and (c.status = 2 or c.status = 3) and especialidad = 8)" .
+            " as b on a.id = b.especialidad" .
+            " group by a.id, a.nombre order by id";
+ */
+    $consulta = $this->db->query($sql);
+    $result->total_atendidos_por_especialidad = $consulta->result();
 
-		if ($fecha_inicio != FALSE) {
-			$fecha_inicio = $this->db->escape($fecha_inicio);
-			$fecha = $fecha . ' and  fecha >= ' . $fecha_inicio;
-		}
+    //Total de pacientes atendidos por especialidad distribuidos por parroquias del Municipio Caroni
+//    $sql = "(select a.nombre,count(distinct(b1))as total,count(distinct(b1.paciente)) as total_global" .
+    $sql = "(select a.nombre,count(b1)as consultas,count(distinct(b1.paciente)) as pacientes" .
+            " from parroquias a" .
+            " left join(select paciente,especialidad,p.estado,p.municipio,p.parroquia from pacientes p join" .
+            " (select paciente, especialidad from citas c" .
+//            " (select distinct on (paciente,especialidad) paciente, especialidad from citas c" .
+            " join usuarios u on c.especialista=u.id" .
+            " where fecha >=$f_ini and fecha <=$f_fin and (c.status=2 or c.status=3)" .
+//            " group by paciente,especialidad" .
+            " order by paciente,especialidad) as b on b.paciente = p.id where estado = 6 and municipio = 1)" .
+            " as b1 on a.estado = b1.estado and a.municipio = b1.municipio and a.id =b1.parroquia" .
+            " where a.estado = 6 and a.municipio = 1 and b1.especialidad <> 9" .
+            " group by a.nombre order by nombre)";
+    $consulta = $this->db->query($sql);
+    $result->total_atendidos_por_parroquias = $consulta->result();
 
-		if ($fecha_final != FALSE) {
-			$fecha_final = $this->db->escape($fecha_final);
-			$fecha = $fecha . ' and  fecha <= ' . $fecha_final;
-		}
+    //Otros Municipios del estado bolivar
+    $sql = "(select cast('Foraneos' as varchar) as nombre,count(b1) as consultas," .
+            " count(distinct(b1.paciente)) as pacientes from" .
+            " (select paciente,especialidad,p.estado,p.municipio from pacientes p join" .
+            " (select paciente, especialidad from citas c" .
+//            " (select distinct on (paciente,especialidad) paciente, especialidad from citas c" .
+            " join usuarios u on c.especialista=u.id" .
+            " where fecha >=$f_ini and fecha <=$f_fin and (c.status=2 or c.status=3)" .
+//            " group by paciente,especialidad" .
+            " order by paciente,especialidad) as b on b.paciente = p.id where estado = 6 and municipio <> 1 and b.especialidad <> 9) as b1)";
+    $consulta = $this->db->query($sql);
+    $result->total_atendidos_otros_municipios = $consulta->row();
 
-		$sql = 'select id, nombre_status, total from'
-						. ' (select id, nombre as nombre_status from status_citas where id != 2) as status_citas left join'
-						. ' (select status, count(*) as total from data_citas where id > 0 '.$fecha.'  group by status) as total'
-						. ' on status_citas.id = total.status ';
-		$consulta = $this->db->query($sql);
-		return $consulta->result();
-	}
-
-	public function total_general_motivo($fecha_inicio = FALSE, $fecha_final = FALSE) {
-		$fecha = ' ';
-
-		if ($fecha_inicio != FALSE) {
-			$fecha_inicio = $this->db->escape($fecha_inicio);
-			$fecha = $fecha . ' and  fecha >= ' . $fecha_inicio;
-		}
-
-		if ($fecha_final != FALSE) {
-			$fecha_final = $this->db->escape($fecha_final);
-			$fecha = $fecha . ' and  fecha <= ' . $fecha_final;
-		}
-
-		$sql = 'select id, nombre_motivo, total from'
-						. ' (select id, nombre as nombre_motivo from motivos_citas) as motivos_citas left join'
-						. ' (select motivo, count(*) as total from data_citas where id > 0 '.$fecha.'  group by motivo) as total'
-						. ' on motivos_citas.id = total.motivo ';
-		$consulta = $this->db->query($sql);
-		return $consulta->result();
-	}
-
-	public function total_general_motivo_status ($fecha_inicio = FALSE, $fecha_final = FALSE) {
-		$fecha = ' ';
-		
-		if ($fecha_inicio != FALSE) {
-			$fecha_inicio = $this->db->escape($fecha_inicio);
-			$fecha = $fecha . ' and  fecha >= ' . $fecha_inicio;
-		}
-
-		if ($fecha_final != FALSE) {
-			$fecha_final = $this->db->escape($fecha_final);
-			$fecha = $fecha . ' and  fecha <= ' . $fecha_final;
-		}
-
-		$sql = 'select id, nombre, total_inasistente, total_suspendida, total_atendido from'
-				.' (select id, nombre, total_inasistente, total_suspendida from'
-				.' (select id, nombre, total_inasistente from'
-				.' (select id, nombre from motivos_citas) as base left join'
-				.' (select motivo, count(*) as total_inasistente from citas where status = 1 '.$fecha.' group by motivo) as inasistente'
-				.' on base.id = inasistente.motivo) as base left join'
-				.' (select motivo, count(*) as total_suspendida from citas where status = 4 '.$fecha.' group by motivo) as suspendida'
-				.' on base.id = suspendida.motivo) as base left join'
-				.' (select motivo, count(*) as total_atendido from citas where status = 3 '.$fecha.' group by motivo) as atendido'
-				.' on base.id = atendido.motivo ';
-		$consulta = $this->db->query($sql);
-		return $consulta->result();
-	}
-	
-	public function total_especialidades ($fecha_inicio = FALSE, $fecha_final = FALSE) {
-		$fecha = ' ';
-		
-		if ($fecha_inicio != FALSE) {
-			$fecha_inicio = $this->db->escape($fecha_inicio);
-			$fecha = $fecha . ' and  fecha >= ' . $fecha_inicio;
-		}
-
-		if ($fecha_final != FALSE) {
-			$fecha_final = $this->db->escape($fecha_final);
-			$fecha = $fecha . ' and  fecha <= ' . $fecha_final;
-		}
-
-		$sql = ' select id, nombre, total, total_evaluacion, total_tratamiento, total_reevaluacion from'
-						. ' (select id, nombre, total, total_evaluacion, total_tratamiento from'
-						. ' (select id, nombre, total, total_evaluacion from'
-						. ' (select id, nombre, total from'
-						. ' (select id, nombre from especialidades) as especialidades left join'
-						. ' (select especialidad, count(*) as total from  data_citas where id > 0 and status = 3 '.$fecha.' group by especialidad) as total'
-						. ' on especialidades.id = total.especialidad) as base left join'
-						. ' (select especialidad, count(*) as total_evaluacion from  data_citas where id > 0 and status = 3 and motivo = 1  '.$fecha.' group by especialidad) as total_evaluacion'
-						. ' on base.id = total_evaluacion.especialidad) as base left join'
-						. ' (select especialidad, count(*) as total_tratamiento from  data_citas where id > 0 and status = 3 and motivo = 2  '.$fecha.' group by especialidad) as total_tratamiento'
-						. ' on base.id = total_tratamiento.especialidad) as base left join'
-						. ' (select especialidad, count(*) as total_reevaluacion from  data_citas where id > 0 and status = 3 and motivo = 3 '.$fecha.' group by especialidad) as total_reevaluacion'
-						. ' on base.id = total_reevaluacion.especialidad';
-
-		$consulta = $this->db->query($sql);
-		return $consulta->result();
-	}
+    //Otros Estados
+    $sql = "(select cast('Otros Estados' as varchar)as nombre,count(b1) as consultas," .
+            " count(distinct(b1.paciente)) as pacientes from" .
+            " (select paciente,especialidad,p.estado from pacientes p join" .
+            " (select paciente, especialidad from citas c" .
+//            " (select distinct on (paciente,especialidad) paciente, especialidad from citas c" .
+            " join usuarios u on c.especialista=u.id" .
+            " where fecha >=$f_ini and fecha <=$f_fin and (c.status=2 or c.status=3)" .
+//            " group by paciente,especialidad" .
+            " order by paciente,especialidad) as b on b.paciente = p.id where estado <> 6  and b.especialidad <> 9) as b1)";
+    $consulta = $this->db->query($sql);
+    $result->total_atendidos_otros_estados = $consulta->row();
+    
+    return $result;
+  }
 
 }
-
-?>

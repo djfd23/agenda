@@ -24,9 +24,12 @@
           foreach ($citas as $row) {
             echo '<tr>' .
             '<td>' . $row->fecha . '</td>' .
-            '<td>' . $row->turno . '</td>' .
-            '<td>' . $row->especialista_nombre . '(' . $row->especialidad_nombre . ')' . '</td>' .
-            '<td>' . $row->motivo_nombre . '</td>' .
+            '<td>' . $row->turno . '</td>';
+            if($row->especialidad_nombre == 'Trabajo Social')
+              echo '<td>Trabajo Social</td>';
+            else  
+              echo '<td>' . $row->especialista_nombre . '(' . $row->especialidad_nombre . ')' . '</td>';
+            echo '<td>' . $row->motivo_nombre . '</td>' .
             '<td>' . $row->status_nombre . '</td>' .
             '<td> ';
             if (!is_numeric($row->turno) && ($usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2 || $usuario->grupo_usuario == 4)) {

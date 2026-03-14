@@ -1,7 +1,7 @@
 <div class="row">
   <div class="form-group col-md-12">
     <?php
-    if ($usuario->especialidad == 1 || $usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2) {
+    if ($usuario->especialidad == 1 || $usuario->grupo_usuario == 1 || $usuario->grupo_usuario == 2 || $usuario->grupo_usuario == 4) {
       echo '<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#representanteModal">' .
       '<span class="glyphicon glyphicon-plus"></span> Agregar Representante</button>';
     }

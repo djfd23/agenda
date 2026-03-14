@@ -168,5 +168,29 @@ class Usuarios extends CI_Controller {
 		redirect(base_url().'login');
 	}
   
+  public function cambiar_clave(){
+    if ($this->input->is_ajax_request()){
+      $this->form_validation->set_rules('id', 'Id', 'trim|integer|required');
+      $this->form_validation->set_rules('clave', 'clave', 'trim|required');
+      $this->form_validation->set_rules('clave2', 'clave2', 'trim|required|matches[clave]');
+      if ($this->form_validation->run()) {
+        $usuario = $this->input->post();
+        echo $this->usuarios_model->cambiar_clave($usuario);
+      } else {
+        echo validation_errors();
+        echo '-1';
+      }
+    }else{
+      $data['usuario'] = (object) $this->session->all_userdata();
+      $data["menu"] = 'mis_citas';
+      $this->load->view('templates/cabecera');
+      $this->load->view('templates/menu', $data);
+      $this->load->view('cambiar_clave');
+      $this->load->view('templates/pie');
+
+    }
+
+
+  }
 
 }

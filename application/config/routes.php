@@ -80,7 +80,9 @@ $route['pacientes/agregar1'] = "pacientes/agregar1";
 $route['pacientes/editar'] = "pacientes/editar";
 $route['pacientes/eliminar'] = "pacientes/eliminar";
 $route['pacientes/filtrar/(:any)'] = "pacientes/filtrar/$1";
-$route['pacientes'] = "pacientes/index";
+$route['pacientes/ver/(:any)'] = "pacientes/ver/$1";
+$route['pacientes/'] = "pacientes/index/";
+$route['pacientes/(\-*\d+)'] = "pacientes/index/$1";
 
 $route['citas/get'] = "citas/get";
 $route['citas/citas_especialistas'] = "citas/citas_especialistas";
@@ -93,6 +95,7 @@ $route['citas/cal_esp/(:any)'] = "citas/cal_esp/$1";
 $route['citas/calendario'] = "citas/calendario";
 $route['citas'] = "citas/index";
 
+$route['estadisticas/get/(:any)'] = "estadisticas/get/$1/$2";
 
 $route['default_controller'] = "pacientes/inicio";
 $route['404_override'] = '';

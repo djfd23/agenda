@@ -6,7 +6,7 @@
           <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
           <h4 class="modal-title" id="myModalLabel">Datos del Representante</h4>
         </div>
-        <fieldset <?php if ($usuario->grupo_usuario == 3) echo 'disabled'; ?>>
+        <fieldset>
         <div class="modal-body">
           <div class='row' id='row_identificacion'>
             <div class="form-group col-md-3">

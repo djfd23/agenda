@@ -1,8 +1,7 @@
 <?php
 
 class General_model extends CI_Model{
-	function __construct()
-	{
+	function __construct(){
 		parent::__construct();
 		$this->load->database();
 
@@ -184,6 +183,29 @@ class General_model extends CI_Model{
 		}
 		$consulta = $this->db->query($sql);
 		return $consulta->row()->total; 
+	}
+
+	public function get_motivos($especialidad){
+		switch ($especialidad) {
+			case 1:	case 2:	case 3:	case 4: case 6: case 7: 
+				$sql = "select * from motivos_citas where id <= 3";
+				break;
+			case 5:
+				$sql = "select * from motivos_citas where id <= 4";
+				break;
+			case 8:
+				$sql = "select * from motivos_citas where id <= 2 or id >= 5";
+				break;
+			case 9:
+				$sql = "select * from motivos_citas where id = 6";
+				break;
+			
+			default:
+				$sql = "select * from motivos_citas";
+				break;
+		}
+		$consulta = $this->db->query($sql);
+		return $consulta->result();
 	}
 
 }
